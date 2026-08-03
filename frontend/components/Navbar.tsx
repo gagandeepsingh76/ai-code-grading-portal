@@ -1,0 +1,133 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { api } from '../services/api';
+import { User } from '../types';
+import { Code2, HelpCircle, LayoutDashboard, LogOut, CheckSquare, History, UserCheck } from 'lucide-react';
+
+export const Navbar: React.FC = () => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    api.getMe()
+      .then((res) => setUser(res.user))
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  const handleLogout = () => {
+    api.setToken(null);
+    setUser(null);
+    router.push('/login');
+  };
+
+  return (
+    <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Brand Logo */}
+          <Link href="/dashboard" className="flex items-center space-x-3 group">
+            <div className="bg-sky-500 p-2 rounded-lg text-slate-900 font-bold group-hover:bg-sky-400 transition">
+              <Code2 className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <span className="font-bold text-lg text-white tracking-wide">Graded<span className="text-sky-400">AI</span></span>
+              <span className="hidden sm:inline-block ml-2 text-xs bg-slate-800 text-sky-300 px-2 py-0.5 rounded border border-slate-700">LMS Portal</span>
+            </div>
+          </Link>
+
+          {/* Navigation Links */}
+          {user && (
+            <nav className="hidden md:flex space-x-1">
+              <Link
+                href="/dashboard"
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
+                  pathname === '/dashboard' ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </Link>
+
+              <Link
+                href="/problems"
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
+                  pathname.startsWith('/problems') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <Code2 className="w-4 h-4" />
+                <span>Problems</span>
+              </Link>
+
+              <Link
+                href="/submissions"
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
+                  pathname.startsWith('/submissions') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <History className="w-4 h-4" />
+                <span>Submissions</span>
+              </Link>
+
+              <Link
+                href="/doubts"
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
+                  pathname.startsWith('/doubts') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span>Doubt Board</span>
+              </Link>
+
+              {user.role === 'TEACHER' && (
+                <Link
+                  href="/teacher"
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition border ${
+                    pathname.startsWith('/teacher')
+                      ? 'bg-amber-900/40 text-amber-300 border-amber-500/50'
+                      : 'text-amber-400 border-amber-500/30 hover:bg-amber-950/50'
+                  }`}
+                >
+                  <CheckSquare className="w-4 h-4 text-amber-400" />
+                  <span>Teacher Dashboard</span>
+                </Link>
+              )}
+            </nav>
+          )}
+
+          {/* User Profile & Demo State */}
+          <div className="flex items-center space-x-3">
+            {user ? (
+              <div className="flex items-center space-x-3">
+                <div className="hidden sm:flex flex-col text-right">
+                  <span className="text-sm font-medium text-slate-200">{user.name}</span>
+                  <span className="text-xs text-sky-400 font-mono font-semibold flex items-center justify-end gap-1">
+                    <UserCheck className="w-3 h-3" />
+                    {user.role}
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  title="Logout"
+                  className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition"
+              >
+                Login
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
