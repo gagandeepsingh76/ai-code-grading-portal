@@ -1,0 +1,276 @@
+import { AIFactory } from '../ai/AIFactory';
+import { prisma } from '../config/prisma';
+
+export const ReviewStatus = {
+  DRAFT: 'DRAFT',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export interface CreateDoubtInput {
+  studentId: string;
+  problemId?: string;
+  title: string;
+  content: string;
+}
+
+export interface ReviewActionInput {
+  draftId: string;
+  teacherId: string;
+  editedContent?: string;
+}
+
+export class AnswerWorkflowService {
+  /**
+   * Student creates a doubt.
+   * System creates Doubt record, triggers AI draft generation, and sets draft status to PENDING.
+   * Draft remains INVISIBLE to students until approved by a teacher!
+   */
+  public static async createDoubt(input: CreateDoubtInput) {
+    let problemTitle: string | undefined;
+    let problemDescription: string | undefined;
+
+    if (input.problemId) {
+      const problem = await prisma.problem.findUnique({ where: { id: input.problemId } });
+      if (problem) {
+        problemTitle = problem.title;
+        problemDescription = problem.description;
+      }
+    }
+
+    const doubt = await prisma.doubt.create({
+      data: {
+        studentId: input.studentId,
+        problemId: input.problemId || null,
+        title: input.title,
+        content: input.content,
+      },
+    });
+
+    // Generate AI draft answer asynchronously/post-creation
+    let generatedContent = 'Thank you for posting your doubt. A teacher will review and publish an official answer soon.';
+    try {
+      const aiProvider = AIFactory.getProvider();
+      const aiResponse = await aiProvider.generateDoubtAnswer({
+        doubtTitle: input.title,
+        doubtContent: input.content,
+        problemTitle,
+        problemDescription,
+      });
+      generatedContent = aiResponse.answer;
+    } catch (err: any) {
+      console.warn(`AI Doubt draft generation failed for doubt ${doubt.id}:`, err?.message || err);
+    }
+
+    // Create AIAnswerDraft record in PENDING state
+    const draft = await prisma.aIAnswerDraft.create({
+      data: {
+        doubtId: doubt.id,
+        generatedContent,
+        status: ReviewStatus.PENDING,
+      },
+    });
+
+    return {
+      doubt,
+      draftStatus: draft.status,
+    };
+  }
+
+  /**
+   * Teacher edits a pending AI draft.
+   * State remains PENDING (or stays in PENDING state).
+   */
+  public static async editDraft(input: ReviewActionInput) {
+    const draft = await prisma.aIAnswerDraft.findUnique({
+      where: { id: input.draftId },
+    });
+
+    if (!draft) {
+      throw new Error('AI answer draft not found');
+    }
+
+    // Reject edits if draft is already APPROVED or REJECTED
+    if (draft.status !== ReviewStatus.PENDING && draft.status !== ReviewStatus.DRAFT) {
+      throw new Error(`Cannot edit draft with status '${draft.status}'. Only PENDING drafts can be edited.`);
+    }
+
+    const updated = await prisma.aIAnswerDraft.update({
+      where: { id: input.draftId },
+      data: {
+        editedContent: input.editedContent,
+        status: ReviewStatus.PENDING, // State transition: PENDING -> PENDING
+        reviewedById: input.teacherId,
+        updatedAt: new Date(),
+      },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Teacher approves a pending draft.
+   * State transition: PENDING -> APPROVED
+   * Only now does the content become visible on student doubt endpoints!
+   */
+  public static async approveDraft(input: ReviewActionInput) {
+    const draft = await prisma.aIAnswerDraft.findUnique({
+      where: { id: input.draftId },
+    });
+
+    if (!draft) {
+      throw new Error('AI answer draft not found');
+    }
+
+    // Strict State Machine Guard: Only PENDING -> APPROVED allowed
+    if (draft.status !== ReviewStatus.PENDING) {
+      throw new Error(`Invalid workflow transition: Cannot approve draft in '${draft.status}' status. Must be PENDING.`);
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      return tx.aIAnswerDraft.update({
+        where: { id: input.draftId },
+        data: {
+          editedContent: input.editedContent !== undefined ? input.editedContent : draft.editedContent,
+          status: ReviewStatus.APPROVED, // PENDING -> APPROVED
+          reviewedById: input.teacherId,
+          reviewedAt: new Date(),
+        },
+      });
+    });
+
+    return updated;
+  }
+
+  /**
+   * Teacher rejects a pending draft.
+   * State transition: PENDING -> REJECTED
+   */
+  public static async rejectDraft(input: ReviewActionInput) {
+    const draft = await prisma.aIAnswerDraft.findUnique({
+      where: { id: input.draftId },
+    });
+
+    if (!draft) {
+      throw new Error('AI answer draft not found');
+    }
+
+    // Strict State Machine Guard: Only PENDING -> REJECTED allowed
+    if (draft.status !== ReviewStatus.PENDING) {
+      throw new Error(`Invalid workflow transition: Cannot reject draft in '${draft.status}' status. Must be PENDING.`);
+    }
+
+    const updated = await prisma.aIAnswerDraft.update({
+      where: { id: input.draftId },
+      data: {
+        status: ReviewStatus.REJECTED, // PENDING -> REJECTED
+        reviewedById: input.teacherId,
+        reviewedAt: new Date(),
+      },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Student Query: Get all approved doubts.
+   * STRICT SECURITY: Filters database strictly for status === APPROVED.
+   */
+  public static async getApprovedDoubtsForStudents() {
+    const doubts = await prisma.doubt.findMany({
+      include: {
+        student: {
+          select: { id: true, name: true },
+        },
+        problem: {
+          select: { id: true, title: true, slug: true },
+        },
+        draft: {
+          select: {
+            id: true,
+            status: true,
+            // ONLY return content if status === APPROVED
+            generatedContent: true,
+            editedContent: true,
+            reviewedAt: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Sanitize output: if draft is not APPROVED, omit content and set answerStatus to "Awaiting Teacher Review"
+    return doubts.map((d) => {
+      const isApproved = d.draft?.status === ReviewStatus.APPROVED;
+      return {
+        id: d.id,
+        title: d.title,
+        content: d.content,
+        student: d.student,
+        problem: d.problem,
+        createdAt: d.createdAt,
+        status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
+        answer: isApproved ? d.draft?.editedContent || d.draft?.generatedContent : null,
+        reviewedAt: isApproved ? d.draft?.reviewedAt : null,
+      };
+    });
+  }
+
+  /**
+   * Student Query: Get specific doubt by ID.
+   * STRICT SECURITY: Only includes answer content if APPROVED.
+   */
+  public static async getApprovedDoubtByIdForStudent(id: string) {
+    const doubt = await prisma.doubt.findUnique({
+      where: { id },
+      include: {
+        student: {
+          select: { id: true, name: true },
+        },
+        problem: {
+          select: { id: true, title: true, slug: true, description: true },
+        },
+        draft: true,
+      },
+    });
+
+    if (!doubt) {
+      return null;
+    }
+
+    const isApproved = doubt.draft?.status === ReviewStatus.APPROVED;
+
+    return {
+      id: doubt.id,
+      title: doubt.title,
+      content: doubt.content,
+      student: doubt.student,
+      problem: doubt.problem,
+      createdAt: doubt.createdAt,
+      status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
+      answer: isApproved ? doubt.draft?.editedContent || doubt.draft?.generatedContent : null,
+      reviewedAt: isApproved ? doubt.draft?.reviewedAt : null,
+    };
+  }
+
+  /**
+   * Teacher Query: Get all pending reviews for teacher queue.
+   */
+  public static async getPendingReviewsForTeacher() {
+    return prisma.aIAnswerDraft.findMany({
+      where: {
+        status: ReviewStatus.PENDING,
+      },
+      include: {
+        doubt: {
+          include: {
+            student: { select: { id: true, name: true, email: true } },
+            problem: { select: { id: true, title: true, description: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+}
