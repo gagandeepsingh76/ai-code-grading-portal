@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String          @id @default(uuid())
+  email        String          @unique
+  name         String
+  passwordHash String
+  role         String          @default("STUDENT") // STUDENT | TEACHER
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  submissions  Submission[]
+  doubts       Doubt[]         @relation("StudentDoubts")
+  reviews      AIAnswerDraft[] @relation("TeacherReviews")
+
+  @@map("users")
+}
+
+model Problem {
+  id          String       @id @default(uuid())
+  title       String
+  slug        String       @unique
+  description String
+  difficulty  String       @default("EASY") // EASY | MEDIUM | HARD
+  starterCode String
+  language    String       @default("javascript")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  testCases   TestCase[]
+  submissions Submission[]
+  doubts      Doubt[]
+
+  @@map("problems")
+}
+
+model TestCase {
+  id             String                 @id @default(uuid())
+  problemId      String
+  problem        Problem                @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  input          String
+  expectedOutput String
+  isHidden       Boolean                @default(false)
+  createdAt      DateTime               @default(now())
+  testResults    SubmissionTestResult[]
+
+  @@index([problemId])
+  @@map("test_cases")
+}
+
+model Submission {
+  id            String                 @id @default(uuid())
+  userId        String
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId     String
+  problem       Problem                @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  code          String
+  language      String                 @default("javascript")
+  status        String                 @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | TIMEOUT
+  score         Float                  @default(0)
+  passedTests   Int                    @default(0)
+  totalTests    Int                    @default(0)
+  executionTime Float?
+  createdAt     DateTime               @default(now())
+  testResults   SubmissionTestResult[]
+  aiFeedback    AIFeedback?
+
+  @@index([userId])
+  @@index([problemId])
+  @@map("submissions")
+}
+
+model SubmissionTestResult {
+  id            String     @id @default(uuid())
+  submissionId  String
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  testCaseId    String
+  testCase      TestCase   @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  passed        Boolean
+  actualOutput  String?
+  error         String?
+  executionTime Float?
+
+  @@index([submissionId])
+  @@map("submission_test_results")
+}
+
+model AIFeedback {
+  id              String     @id @default(uuid())
+  submissionId    String     @unique
+  submission      Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  summary         String
+  strengths       String     // JSON serialized string array
+  improvements    String     // JSON serialized string array
+  timeComplexity  String
+  spaceComplexity String
+  createdAt       DateTime   @default(now())
+
+  @@map("ai_feedbacks")
+}
+
+model Doubt {
+  id        String         @id @default(uuid())
+  studentId String
+  student   User           @relation("StudentDoubts", fields: [studentId], references: [id], onDelete: Cascade)
+  problemId String?
+  problem   Problem?       @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  title     String
+  content   String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  draft     AIAnswerDraft?
+
+  @@index([studentId])
+  @@index([problemId])
+  @@map("doubts")
+}
+
+model AIAnswerDraft {
+  id               String    @id @default(uuid())
+  doubtId          String    @unique
+  doubt            Doubt     @relation(fields: [doubtId], references: [id], onDelete: Cascade)
+  generatedContent String
+  editedContent    String?
+  status           String    @default("PENDING") // DRAFT | PENDING | APPROVED | REJECTED
+  reviewedById     String?
+  reviewedBy       User?     @relation("TeacherReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status])
+  @@map("ai_answer_drafts")
+}
