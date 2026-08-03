@@ -3,8 +3,35 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+}
+
+enum ProblemDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SubmissionStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  TIMEOUT
+}
+
+enum ReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model User {
@@ -12,7 +39,7 @@ model User {
   email        String          @unique
   name         String
   passwordHash String
-  role         String          @default("STUDENT") // STUDENT | TEACHER
+  role         UserRole        @default(STUDENT)
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   submissions  Submission[]
@@ -23,15 +50,15 @@ model User {
 }
 
 model Problem {
-  id          String       @id @default(uuid())
+  id          String            @id @default(uuid())
   title       String
-  slug        String       @unique
+  slug        String            @unique
   description String
-  difficulty  String       @default("EASY") // EASY | MEDIUM | HARD
+  difficulty  ProblemDifficulty @default(EASY)
   starterCode String
-  language    String       @default("javascript")
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  language    String            @default("javascript")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
   testCases   TestCase[]
   submissions Submission[]
   doubts      Doubt[]
@@ -61,7 +88,7 @@ model Submission {
   problem       Problem                @relation(fields: [problemId], references: [id], onDelete: Cascade)
   code          String
   language      String                 @default("javascript")
-  status        String                 @default("QUEUED") // QUEUED | RUNNING | COMPLETED | FAILED | TIMEOUT
+  status        SubmissionStatus       @default(QUEUED)
   score         Float                  @default(0)
   passedTests   Int                    @default(0)
   totalTests    Int                    @default(0)
@@ -95,8 +122,8 @@ model AIFeedback {
   submissionId    String     @unique
   submission      Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   summary         String
-  strengths       String     // JSON serialized string array
-  improvements    String     // JSON serialized string array
+  strengths       Json
+  improvements    Json
   timeComplexity  String
   spaceComplexity String
   createdAt       DateTime   @default(now())
@@ -122,17 +149,17 @@ model Doubt {
 }
 
 model AIAnswerDraft {
-  id               String    @id @default(uuid())
-  doubtId          String    @unique
-  doubt            Doubt     @relation(fields: [doubtId], references: [id], onDelete: Cascade)
+  id               String       @id @default(uuid())
+  doubtId          String       @unique
+  doubt            Doubt        @relation(fields: [doubtId], references: [id], onDelete: Cascade)
   generatedContent String
   editedContent    String?
-  status           String    @default("PENDING") // DRAFT | PENDING | APPROVED | REJECTED
+  status           ReviewStatus @default(PENDING)
   reviewedById     String?
-  reviewedBy       User?     @relation("TeacherReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedBy       User?        @relation("TeacherReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([status])
   @@map("ai_answer_drafts")

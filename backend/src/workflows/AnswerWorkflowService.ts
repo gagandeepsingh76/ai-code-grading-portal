@@ -1,12 +1,6 @@
+import { ReviewStatus } from '@prisma/client';
 import { AIFactory } from '../ai/AIFactory';
 import { prisma } from '../config/prisma';
-
-export const ReviewStatus = {
-  DRAFT: 'DRAFT',
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-} as const;
 
 export interface CreateDoubtInput {
   studentId: string;

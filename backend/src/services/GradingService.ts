@@ -239,8 +239,8 @@ export class GradingService {
         data: {
           submissionId: submission.id,
           summary: rawAiResponse.summary,
-          strengths: JSON.stringify(rawAiResponse.strengths),
-          improvements: JSON.stringify(rawAiResponse.improvements),
+          strengths: rawAiResponse.strengths,
+          improvements: rawAiResponse.improvements,
           timeComplexity: rawAiResponse.complexity.time,
           spaceComplexity: rawAiResponse.complexity.space,
         },
@@ -248,8 +248,8 @@ export class GradingService {
 
       aiFeedbackData = {
         summary: savedAi.summary,
-        strengths: typeof savedAi.strengths === 'string' ? JSON.parse(savedAi.strengths) : savedAi.strengths,
-        improvements: typeof savedAi.improvements === 'string' ? JSON.parse(savedAi.improvements) : savedAi.improvements,
+        strengths: (Array.isArray(savedAi.strengths) ? savedAi.strengths : typeof savedAi.strengths === 'string' ? JSON.parse(savedAi.strengths) : []) as string[],
+        improvements: (Array.isArray(savedAi.improvements) ? savedAi.improvements : typeof savedAi.improvements === 'string' ? JSON.parse(savedAi.improvements) : []) as string[],
         complexity: {
           time: savedAi.timeComplexity,
           space: savedAi.spaceComplexity,
