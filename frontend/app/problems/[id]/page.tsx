@@ -96,11 +96,11 @@ export default function ProblemWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="py-24 text-center text-slate-400 font-sans">
-        <div className="animate-spin text-sky-400 inline-block mb-3">
+      <div className="py-24 text-center text-slate-500 dark:text-slate-400 font-sans">
+        <div className="animate-spin text-sky-500 dark:text-sky-400 inline-block mb-3">
           <Cpu className="w-10 h-10" />
         </div>
-        <p className="font-bold text-sm text-slate-200">Loading IDE Workspace...</p>
+        <p className="font-bold text-sm text-slate-800 dark:text-slate-200">Loading IDE Workspace...</p>
         <p className="text-xs text-slate-500 mt-1">Configuring Multi-Language Sandbox Environment</p>
       </div>
     );
@@ -108,7 +108,7 @@ export default function ProblemWorkspacePage() {
 
   if (!problem) {
     return (
-      <div className="py-16 text-center text-slate-300 font-sans">
+      <div className="py-16 text-center text-slate-700 dark:text-slate-300 font-sans">
         <p className="text-xl font-bold">Problem Not Found</p>
         <button
           onClick={() => router.push('/problems')}
@@ -123,9 +123,9 @@ export default function ProblemWorkspacePage() {
   return (
     <div className="space-y-3 font-sans">
       {errorMsg && (
-        <div className="bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs p-3 rounded-xl flex items-center justify-between shadow-md">
+        <div className="bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs p-3 rounded-xl flex items-center justify-between shadow-md">
           <span>{errorMsg}</span>
-          <button onClick={() => setErrorMsg('')} className="text-slate-400 hover:text-white">
+          <button onClick={() => setErrorMsg('')} className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
             ✕
           </button>
         </div>

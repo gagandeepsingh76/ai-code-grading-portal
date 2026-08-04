@@ -23,6 +23,7 @@ export const ThemeToggle: React.FC = () => {
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const initial = prefersDark ? 'dark' : 'light';
       setTheme(initial);
+      document.documentElement.classList.remove('dark', 'light');
       document.documentElement.classList.add(initial);
     }
   }, []);
@@ -42,7 +43,7 @@ export const ThemeToggle: React.FC = () => {
 
   if (!mounted) {
     return (
-      <div className="w-9 h-9 rounded-lg bg-slate-800/50 dark:bg-slate-800/50 border border-slate-700/50" />
+      <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/50" />
     );
   }
 
@@ -52,7 +53,7 @@ export const ThemeToggle: React.FC = () => {
       type="button"
       title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
       aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-      className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-amber-400 dark:text-amber-300 dark:bg-slate-800/80 dark:hover:bg-slate-700 transition border border-slate-700/60 shadow-sm flex items-center justify-center group"
+      className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-amber-600 border border-slate-300 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-amber-300 dark:border-slate-700/60 transition shadow-xs flex items-center justify-center group"
     >
       {theme === 'dark' ? (
         <Sun className="w-4 h-4 text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
