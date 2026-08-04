@@ -64,7 +64,7 @@ export default function SubmissionsPage() {
                 onClick={() => handleSelectSubmission(sub.id)}
                 className={`p-4 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-3 shadow-xs ${
                   selectedSub?.id === sub.id
-                    ? 'bg-slate-100 dark:bg-slate-800/90 border-sky-500 dark:border-sky-500 shadow-sm'
+                    ? 'bg-sky-50/80 dark:bg-slate-800/90 border-sky-500 dark:border-sky-500 shadow-sm'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >

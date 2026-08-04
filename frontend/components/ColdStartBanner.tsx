@@ -31,18 +31,18 @@ export const ColdStartBanner: React.FC = () => {
   if (status === 'healthy') return null;
 
   return (
-    <div className="bg-amber-950/80 border-b border-amber-500/40 text-amber-200 px-4 py-2 text-xs flex items-center justify-between">
+    <div className="bg-amber-50 dark:bg-amber-950/80 border-b border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs flex items-center justify-between font-sans">
       <div className="flex items-center space-x-2 max-w-7xl mx-auto w-full">
         {status === 'sleeping' ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin text-amber-400 shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
               <strong>Server is starting (Free-Tier Render Cold Start).</strong> Please wait a few seconds while backend services initialize...
             </span>
           </>
         ) : (
           <>
-            <Loader2 className="w-4 h-4 animate-spin text-slate-400 shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-slate-500 dark:text-slate-400 shrink-0" />
             <span>Connecting to backend services...</span>
           </>
         )}

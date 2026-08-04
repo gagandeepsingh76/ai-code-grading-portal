@@ -166,7 +166,7 @@ function DoubtBoardContent() {
       )}
 
       {loading ? (
-        <div className="py-20 text-center text-slate-400">
+        <div className="py-20 text-center text-slate-500 dark:text-slate-400 font-sans">
           <div className="animate-spin text-amber-500 inline-block mb-3">
             <Cpu className="w-8 h-8" />
           </div>

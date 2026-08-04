@@ -177,7 +177,7 @@ export default function TeacherDashboardPage() {
                 onClick={() => handleSelect(rev)}
                 className={`p-4 rounded-2xl border cursor-pointer transition space-y-2 shadow-xs ${
                   selectedReview?.id === rev.id
-                    ? 'bg-slate-100 dark:bg-slate-850 border-amber-500 shadow-sm'
+                    ? 'bg-amber-50/80 dark:bg-slate-800 border-amber-500 shadow-sm'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
