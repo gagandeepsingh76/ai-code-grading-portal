@@ -40,6 +40,10 @@ router.get('/reviews/:id', async (req, res, next) => {
       return res.status(404).json({ error: 'Review item not found' });
     }
 
+    if (review.doubtId) {
+      await AnswerWorkflowService.markAsSeen(review.doubtId);
+    }
+
     return res.json({ review });
   } catch (err) {
     next(err);

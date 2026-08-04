@@ -4,9 +4,43 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
 import { authenticate } from '../middleware/authMiddleware';
-import { loginSchema } from '../validators';
+import { forgotPasswordSchema, loginSchema } from '../validators';
 
 const router = Router();
+
+// POST /api/auth/forgot-password
+router.post('/forgot-password', async (req, res, next) => {
+  try {
+    const parse = forgotPasswordSchema.safeParse(req.body);
+    if (!parse.success) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
+
+    const { email } = parse.data;
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      return res.status(404).json({
+        exists: false,
+        message: 'No registered user account found with this email address.',
+      });
+    }
+
+    const demoPasswordHint = user.role === 'TEACHER' ? 'teacher123' : 'student123';
+
+    return res.json({
+      exists: true,
+      message: `Account verified for ${user.name} (${user.role}). In this evaluation demo, password reset emails are disabled. Default credential password is: ${demoPasswordHint}`,
+      user: {
+        name: user.name,
+        role: user.role,
+        email: user.email,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // POST /api/auth/login
 router.post('/login', async (req, res, next) => {

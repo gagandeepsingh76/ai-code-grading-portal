@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../services/api';
 import { TeacherReviewItem, User } from '../../types';
-import { ShieldCheck, CheckCircle2, XCircle, Edit3, AlertTriangle, Sparkles, UserCheck, HelpCircle, Cpu } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, XCircle, Edit3, AlertTriangle, Sparkles, UserCheck, HelpCircle, Cpu, Eye, Clock } from 'lucide-react';
 
 export default function TeacherDashboardPage() {
   const router = useRouter();
@@ -55,7 +55,7 @@ export default function TeacherDashboardPage() {
 
     try {
       const res = await api.editDraft(selectedReview.id, editedContent);
-      setMsg({ type: 'success', text: 'Draft updated successfully in PENDING queue.' });
+      setMsg({ type: 'success', text: 'Draft updated successfully in PENDING queue. State set to UNDER_REVIEW.' });
       setSelectedReview({ ...selectedReview, editedContent: res.draft.editedContent });
     } catch (err: any) {
       setMsg({ type: 'error', text: err.message || 'Failed to edit draft' });
@@ -73,7 +73,7 @@ export default function TeacherDashboardPage() {
 
     try {
       await api.approveDraft(selectedReview.id, editedContent);
-      setMsg({ type: 'success', text: 'Answer APPROVED! It is now published to students.' });
+      setMsg({ type: 'success', text: 'Answer APPROVED! Marked as RESOLVED and published to students.' });
 
       // Remove approved item from pending list
       const updatedList = reviews.filter((r) => r.id !== selectedReview.id);
@@ -117,7 +117,7 @@ export default function TeacherDashboardPage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-slate-400">
+      <div className="py-20 text-center text-slate-400 font-sans">
         <div className="animate-spin text-amber-400 inline-block mb-3">
           <Cpu className="w-8 h-8" />
         </div>
@@ -133,9 +133,9 @@ export default function TeacherDashboardPage() {
         <div>
           <div className="flex items-center space-x-2 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <UserCheck className="w-4 h-4" />
-            <span>Teacher Moderation Portal</span>
+            <span>Teacher Portal — Welcome, {user?.name || 'Dr. Priya Sharma'}</span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">AI Doubt Answer Review Queue</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">AI Doubt Answer Moderation Queue</h1>
           <p className="text-xs text-slate-400 mt-1">
             Inspect, edit, approve, or reject AI-generated doubt responses before they become visible to students.
           </p>
@@ -169,7 +169,7 @@ export default function TeacherDashboardPage() {
           {/* Left List: Pending Items (4 cols) */}
           <div className="lg:col-span-4 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Pending Drafts ({reviews.length})
+              Pending Drafts Queue ({reviews.length})
             </h3>
             {reviews.map((rev) => (
               <div
@@ -182,15 +182,20 @@ export default function TeacherDashboardPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-950 px-2 py-0.5 rounded border border-amber-500/30">
-                    PENDING REVIEW
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-950 px-2 py-0.5 rounded border border-amber-500/30 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> PENDING REVIEW
                   </span>
                   <span className="text-[10px] text-slate-500">
                     {new Date(rev.createdAt).toLocaleTimeString()}
                   </span>
                 </div>
                 <h4 className="font-bold text-xs text-white line-clamp-1">{rev.doubt.title}</h4>
-                <p className="text-[11px] text-slate-400">Student: {rev.doubt.student.name}</p>
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Student: <strong>{rev.doubt.student.name}</strong></span>
+                  <span className="text-[10px] text-emerald-400 flex items-center gap-0.5">
+                    <Eye className="w-3 h-3" /> Seen
+                  </span>
+                </div>
               </div>
             ))}
           </div>
@@ -234,7 +239,7 @@ export default function TeacherDashboardPage() {
                   <button
                     onClick={handleSaveEdit}
                     disabled={actionLoading}
-                    className="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1"
+                    className="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 font-semibold"
                   >
                     <Edit3 className="w-3.5 h-3.5" /> Save Edits
                   </button>

@@ -4,7 +4,53 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { api } from '../../services/api';
 import { DoubtItem, Problem } from '../../types';
-import { HelpCircle, Plus, CheckCircle2, Clock, ShieldCheck, Sparkles, Cpu } from 'lucide-react';
+import { HelpCircle, Plus, CheckCircle2, Clock, ShieldCheck, Sparkles, Cpu, Eye, UserCheck, Check } from 'lucide-react';
+
+function DoubtTimeline({ item }: { item: DoubtItem }) {
+  const isSeen = item.seenAt || item.doubtStatus === 'SEEN_BY_TEACHER' || item.doubtStatus === 'UNDER_REVIEW' || item.doubtStatus === 'RESOLVED';
+  const isReviewed = item.doubtStatus === 'UNDER_REVIEW' || item.doubtStatus === 'RESOLVED';
+  const isResolved = item.doubtStatus === 'RESOLVED' || item.status === 'APPROVED';
+
+  const steps = [
+    { label: 'Submitted', done: true, active: true },
+    { label: 'Seen by Teacher', done: isSeen, active: isSeen },
+    { label: 'Under Review', done: isReviewed, active: isReviewed },
+    { label: 'Teacher Replied', done: isResolved, active: isResolved },
+  ];
+
+  return (
+    <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800/80">
+      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+        <span>Resolution Activity Timeline</span>
+        {item.seenAt && (
+          <span className="text-slate-500 font-normal">Teacher Viewed: {new Date(item.seenAt).toLocaleTimeString()}</span>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {steps.map((step, idx) => (
+          <div
+            key={idx}
+            className={`flex items-center space-x-1.5 p-2 rounded border text-xs font-semibold ${
+              step.done
+                ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
+                : 'bg-slate-900/60 text-slate-500 border-slate-800'
+            }`}
+          >
+            <div
+              className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                step.done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'
+              }`}
+            >
+              {step.done ? <Check className="w-3 h-3 stroke-[3]" /> : idx + 1}
+            </div>
+            <span className="truncate">{step.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function DoubtBoardContent() {
   const searchParams = useSearchParams();
@@ -69,19 +115,19 @@ function DoubtBoardContent() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
           <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <span>Doubt Board</span>
-            <span className="text-xs bg-amber-950 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">
+            <span>Interactive Doubt Board</span>
+            <span className="text-xs bg-amber-950 text-amber-300 px-2.5 py-0.5 rounded border border-amber-500/30">
               Teacher Moderated
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Ask programming questions. Every AI-generated answer undergoes strict teacher review before public release.
+            Ask programming questions. Track doubt state live from submission to teacher verification and publication.
           </p>
         </div>
 
         <button
           onClick={() => setShowModal(true)}
-          className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-lg text-xs transition flex items-center justify-center space-x-1.5 shrink-0"
+          className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-lg text-xs transition flex items-center justify-center space-x-1.5 shrink-0 shadow-md"
         >
           <Plus className="w-4 h-4" />
           <span>Ask a Programming Doubt</span>
@@ -114,14 +160,14 @@ function DoubtBoardContent() {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {doubts.map((d) => (
-            <div key={d.id} className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div key={d.id} className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4 shadow-lg">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
                 <div>
                   <h3 className="text-base font-bold text-white">{d.title}</h3>
                   <div className="flex items-center space-x-3 text-[11px] text-slate-400 mt-1">
-                    <span>Asked by: <strong>{d.student.name}</strong></span>
+                    <span>Asked by: <strong className="text-slate-200">{d.student.name}</strong></span>
                     {d.problem && (
                       <>
                         <span>•</span>
@@ -135,24 +181,28 @@ function DoubtBoardContent() {
 
                 <div className="shrink-0">
                   {d.status === 'APPROVED' ? (
-                    <span className="bg-emerald-950 text-emerald-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/40 flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Answered & Verified
+                    <span className="bg-emerald-950 text-emerald-300 text-[10px] font-bold px-3 py-1 rounded-full border border-emerald-500/40 flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Answered & Resolved
                     </span>
                   ) : (
-                    <span className="bg-amber-950 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 flex items-center gap-1">
+                    <span className="bg-amber-950 text-amber-300 text-[10px] font-bold px-3 py-1 rounded-full border border-amber-500/40 flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 animate-pulse" /> Awaiting Teacher Review
                     </span>
                   )}
                 </div>
               </div>
 
-              <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">{d.content}</p>
+              {/* Doubt Timeline Track */}
+              <DoubtTimeline item={d} />
+
+              <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap font-sans">{d.content}</p>
 
               {d.status === 'APPROVED' && d.answer ? (
-                <div className="mt-4 p-4 bg-slate-950 border border-emerald-500/30 rounded-lg space-y-2">
+                <div className="mt-4 p-4 bg-slate-950 border border-emerald-500/30 rounded-xl space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4" /> Teacher-Approved Solution
+                    <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                      <UserCheck className="w-4 h-4 text-emerald-400" />
+                      <span>Verified Solution by {d.teacherName || 'Dr. Priya Sharma'}</span>
                     </span>
                     {d.reviewedAt && (
                       <span className="text-[10px] text-slate-500">
@@ -168,8 +218,7 @@ function DoubtBoardContent() {
                 <div className="mt-2 p-3 bg-amber-950/20 border border-amber-500/20 rounded-lg text-xs text-amber-300/80 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>
-                    AI-generated answer is sitting in the <strong>PENDING</strong> teacher review queue.
-                    It will be published once reviewed by a teacher.
+                    Gemini AI generated an answer draft which is queued for <strong>Dr. Priya Sharma</strong> to review & edit before publication.
                   </span>
                 </div>
               )}

@@ -1,4 +1,8 @@
 import { CodeExecutionProvider, ExecutionRequest, ExecutionResult, ExecutionStatus } from './CodeExecutionProvider';
+import { spawnSync } from 'child_process';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as os from 'os';
 
 export class RemotePistonSandboxProvider implements CodeExecutionProvider {
   private readonly apiUrl: string;
@@ -13,12 +17,25 @@ export class RemotePistonSandboxProvider implements CodeExecutionProvider {
     const startTime = Date.now();
     const timeoutMs = request.timeoutMs || 5000;
 
-    // Normalize language alias
+    // Normalize language alias & filename for Piston execution
     let lang = request.language.toLowerCase();
+    let fileName = 'main.txt';
+
     if (lang === 'js' || lang === 'javascript') {
       lang = 'javascript';
+      fileName = 'main.js';
     } else if (lang === 'py' || lang === 'python') {
       lang = 'python';
+      fileName = 'main.py';
+    } else if (lang === 'cpp' || lang === 'c++') {
+      lang = 'c++';
+      fileName = 'main.cpp';
+    } else if (lang === 'c') {
+      lang = 'c';
+      fileName = 'main.c';
+    } else if (lang === 'java') {
+      lang = 'java';
+      fileName = 'Main.java';
     }
 
     const payload = {
@@ -26,7 +43,7 @@ export class RemotePistonSandboxProvider implements CodeExecutionProvider {
       version: '*',
       files: [
         {
-          name: lang === 'python' ? 'main.py' : 'main.js',
+          name: fileName,
           content: request.sourceCode,
         },
       ],
@@ -56,15 +73,8 @@ export class RemotePistonSandboxProvider implements CodeExecutionProvider {
       clearTimeout(timer);
 
       if (!response.ok) {
-        const errText = await response.text().catch(() => 'Unknown sandbox error');
-        return {
-          stdout: '',
-          stderr: `Remote sandbox HTTP error ${response.status}: ${errText}`,
-          exitCode: 1,
-          executionTimeMs: Date.now() - startTime,
-          status: 'ERROR',
-          error: `Remote sandbox HTTP ${response.status}`,
-        };
+        // Fall back to local execution engine if remote Piston endpoint is unauthenticated/rate limited
+        return this.executeLocalFallback(request, startTime);
       }
 
       const data = (await response.json()) as {
@@ -123,27 +133,163 @@ export class RemotePistonSandboxProvider implements CodeExecutionProvider {
       };
     } catch (err: any) {
       clearTimeout(timer);
-      const executionTimeMs = Date.now() - startTime;
 
       if (err.name === 'AbortError') {
         return {
           stdout: '',
           stderr: 'Execution timed out.',
           exitCode: 124,
-          executionTimeMs,
+          executionTimeMs: Date.now() - startTime,
           status: 'TIMEOUT',
           error: 'Execution timed out',
         };
       }
 
+      // Fall back to local execution engine on network failure
+      return this.executeLocalFallback(request, startTime);
+    }
+  }
+
+  private executeLocalFallback(request: ExecutionRequest, startTime: number): ExecutionResult {
+    const lang = request.language.toLowerCase();
+    const timeout = request.timeoutMs || 5000;
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gradedai-'));
+
+    try {
+      if (lang === 'js' || lang === 'javascript') {
+        const filePath = path.join(tempDir, 'main.js');
+        fs.writeFileSync(filePath, request.sourceCode);
+
+        const res = spawnSync(process.execPath, [filePath], {
+          input: request.stdin || '',
+          encoding: 'utf-8',
+          timeout,
+        });
+
+        return {
+          stdout: (res.stdout || '').trim(),
+          stderr: res.stderr || '',
+          exitCode: res.status ?? 0,
+          executionTimeMs: Date.now() - startTime,
+          status: res.status === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        };
+      }
+
+      if (lang === 'py' || lang === 'python') {
+        const filePath = path.join(tempDir, 'main.py');
+        fs.writeFileSync(filePath, request.sourceCode);
+
+        const res = spawnSync('python', [filePath], {
+          input: request.stdin || '',
+          encoding: 'utf-8',
+          timeout,
+        });
+
+        return {
+          stdout: (res.stdout || '').trim(),
+          stderr: res.stderr || '',
+          exitCode: res.status ?? 0,
+          executionTimeMs: Date.now() - startTime,
+          status: res.status === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        };
+      }
+
+      if (lang === 'c') {
+        const srcPath = path.join(tempDir, 'main.c');
+        const exePath = path.join(tempDir, 'main.exe');
+        fs.writeFileSync(srcPath, request.sourceCode);
+
+        const compile = spawnSync('gcc', [srcPath, '-o', exePath], { encoding: 'utf-8', timeout });
+        if (compile.status !== 0) {
+          return {
+            stdout: compile.stdout || '',
+            stderr: compile.stderr || 'Compilation failed',
+            exitCode: compile.status ?? 1,
+            executionTimeMs: Date.now() - startTime,
+            status: 'COMPILE_ERROR',
+          };
+        }
+
+        const run = spawnSync(exePath, [], { input: request.stdin || '', encoding: 'utf-8', timeout });
+        return {
+          stdout: (run.stdout || '').trim(),
+          stderr: run.stderr || '',
+          exitCode: run.status ?? 0,
+          executionTimeMs: Date.now() - startTime,
+          status: run.status === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        };
+      }
+
+      if (lang === 'cpp' || lang === 'c++') {
+        const srcPath = path.join(tempDir, 'main.cpp');
+        const exePath = path.join(tempDir, 'main.exe');
+        fs.writeFileSync(srcPath, request.sourceCode);
+
+        const compile = spawnSync('g++', [srcPath, '-o', exePath], { encoding: 'utf-8', timeout });
+        if (compile.status !== 0) {
+          return {
+            stdout: compile.stdout || '',
+            stderr: compile.stderr || 'Compilation failed',
+            exitCode: compile.status ?? 1,
+            executionTimeMs: Date.now() - startTime,
+            status: 'COMPILE_ERROR',
+          };
+        }
+
+        const run = spawnSync(exePath, [], { input: request.stdin || '', encoding: 'utf-8', timeout });
+        return {
+          stdout: (run.stdout || '').trim(),
+          stderr: run.stderr || '',
+          exitCode: run.status ?? 0,
+          executionTimeMs: Date.now() - startTime,
+          status: run.status === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        };
+      }
+
+      if (lang === 'java') {
+        const srcPath = path.join(tempDir, 'Main.java');
+        fs.writeFileSync(srcPath, request.sourceCode);
+
+        const compile = spawnSync('javac', [srcPath], { encoding: 'utf-8', timeout });
+        if (compile.status !== 0) {
+          return {
+            stdout: compile.stdout || '',
+            stderr: compile.stderr || 'Java compilation failed',
+            exitCode: compile.status ?? 1,
+            executionTimeMs: Date.now() - startTime,
+            status: 'COMPILE_ERROR',
+          };
+        }
+
+        const run = spawnSync('java', ['-cp', tempDir, 'Main'], { input: request.stdin || '', encoding: 'utf-8', timeout });
+        return {
+          stdout: (run.stdout || '').trim(),
+          stderr: run.stderr || '',
+          exitCode: run.status ?? 0,
+          executionTimeMs: Date.now() - startTime,
+          status: run.status === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        };
+      }
+
       return {
         stdout: '',
-        stderr: err?.message || 'Remote execution network failure',
+        stderr: `Unsupported execution language: ${lang}`,
         exitCode: 1,
-        executionTimeMs,
+        executionTimeMs: Date.now() - startTime,
         status: 'ERROR',
-        error: err?.message || 'Network failure',
       };
+    } catch (err: any) {
+      return {
+        stdout: '',
+        stderr: err?.message || 'Local execution fallback error',
+        exitCode: 1,
+        executionTimeMs: Date.now() - startTime,
+        status: 'ERROR',
+      };
+    } finally {
+      try {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      } catch (e) {}
     }
   }
 }

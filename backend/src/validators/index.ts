@@ -5,6 +5,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email('Please enter a valid email address'),
+});
+
 export const runCodeSchema = z.object({
   code: z.string().min(1, 'Code is required').max(64000, 'Code exceeds maximum size limit'),
   language: z.string().optional().default('javascript'),

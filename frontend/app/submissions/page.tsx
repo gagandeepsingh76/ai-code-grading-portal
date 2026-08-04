@@ -80,6 +80,9 @@ export default function SubmissionsPage() {
                   <div className="flex items-center space-x-3 text-[11px] text-slate-400 font-mono">
                     <span>Score: <strong className="text-white">{sub.score}%</strong></span>
                     <span>Passed: <strong>{sub.passedTests}/{sub.totalTests}</strong></span>
+                    <span className="px-1.5 py-0.5 bg-slate-800 text-sky-300 rounded text-[10px] uppercase font-semibold border border-slate-700">
+                      {sub.language}
+                    </span>
                   </div>
                   <span className="block text-[10px] text-slate-500">
                     {new Date(sub.createdAt).toLocaleString()}

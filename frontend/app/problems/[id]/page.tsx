@@ -6,7 +6,16 @@ import { api } from '../../../services/api';
 import { Problem, RunResponse, SubmissionResult } from '../../../types';
 import { CodeEditor } from '../../../components/CodeEditor';
 import { OutputPanel } from '../../../components/OutputPanel';
-import { Play, Send, HelpCircle, ArrowLeft, ShieldCheck, Cpu } from 'lucide-react';
+import { getStarterCode } from '../../../utils/starterTemplates';
+import { Play, Send, HelpCircle, ArrowLeft, ShieldCheck, Cpu, Code2 } from 'lucide-react';
+
+const SUPPORTED_LANGUAGES = [
+  { id: 'javascript', label: 'JavaScript' },
+  { id: 'python', label: 'Python 3' },
+  { id: 'cpp', label: 'C++' },
+  { id: 'c', label: 'C' },
+  { id: 'java', label: 'Java' },
+];
 
 export default function ProblemWorkspacePage() {
   const params = useParams();
@@ -14,6 +23,7 @@ export default function ProblemWorkspacePage() {
   const problemId = params.id as string;
 
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('javascript');
   const [code, setCode] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [executing, setExecuting] = useState<boolean>(false);
@@ -28,7 +38,10 @@ export default function ProblemWorkspacePage() {
     api.getProblem(problemId)
       .then((res) => {
         setProblem(res.problem);
-        setCode(res.problem.starterCode || '');
+        const initialLang = res.problem.language || 'javascript';
+        setSelectedLanguage(initialLang);
+        const initialCode = getStarterCode(res.problem.slug, initialLang) || res.problem.starterCode;
+        setCode(initialCode);
       })
       .catch((err) => {
         setErrorMsg('Failed to load problem workspace');
@@ -37,6 +50,13 @@ export default function ProblemWorkspacePage() {
       .finally(() => setLoading(false));
   }, [problemId]);
 
+  const handleLanguageChange = (newLang: string) => {
+    if (!problem) return;
+    setSelectedLanguage(newLang);
+    const newStarter = getStarterCode(problem.slug, newLang);
+    setCode(newStarter);
+  };
+
   const handleRun = async () => {
     if (!problem) return;
     setExecuting(true);
@@ -44,7 +64,7 @@ export default function ProblemWorkspacePage() {
     setActiveOutputTab('grading');
 
     try {
-      const res = await api.runCode(problem.id, code, problem.language);
+      const res = await api.runCode(problem.id, code, selectedLanguage);
       setRunResult(res);
     } catch (err: any) {
       setErrorMsg(err.message || 'Execution error');
@@ -60,7 +80,7 @@ export default function ProblemWorkspacePage() {
     setActiveOutputTab('grading');
 
     try {
-      const res = await api.submitCode(problem.id, code, problem.language);
+      const res = await api.submitCode(problem.id, code, selectedLanguage);
       setSubmitResult(res);
     } catch (err: any) {
       if (err.message.includes('Unauthorized')) {
@@ -75,22 +95,22 @@ export default function ProblemWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-slate-400">
+      <div className="py-20 text-center text-slate-400 font-sans">
         <div className="animate-spin text-sky-400 inline-block mb-3">
           <Cpu className="w-8 h-8" />
         </div>
-        <p className="font-semibold text-sm">Loading Code Workspace...</p>
+        <p className="font-semibold text-sm">Loading Multi-Language Workspace...</p>
       </div>
     );
   }
 
   if (!problem) {
     return (
-      <div className="py-12 text-center text-slate-300">
+      <div className="py-12 text-center text-slate-300 font-sans">
         <p className="text-lg font-bold">Problem Not Found</p>
         <button
           onClick={() => router.push('/problems')}
-          className="mt-4 px-4 py-2 bg-sky-500 text-slate-950 font-bold text-xs rounded-lg"
+          className="mt-4 px-4 py-2 bg-sky-500 text-slate-950 font-bold text-xs rounded-lg hover:bg-sky-400 transition"
         >
           Return to Problems
         </button>
@@ -110,6 +130,7 @@ export default function ProblemWorkspacePage() {
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
+
           <h1 className="font-bold text-base text-white tracking-tight flex items-center gap-2">
             {problem.title}
             <span
@@ -126,8 +147,25 @@ export default function ProblemWorkspacePage() {
           </h1>
         </div>
 
-        {/* Execution Control Buttons */}
-        <div className="flex items-center space-x-3">
+        {/* Multi-Language Selector & Control Buttons */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Language Selector Dropdown */}
+          <div className="flex items-center space-x-1.5 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+            <Code2 className="w-4 h-4 text-sky-400 shrink-0" />
+            <select
+              value={selectedLanguage}
+              onChange={(e) => handleLanguageChange(e.target.value)}
+              disabled={executing}
+              className="bg-transparent text-xs font-semibold text-sky-300 focus:outline-none cursor-pointer uppercase tracking-wider"
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.id} value={lang.id} className="bg-slate-900 text-slate-100">
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <button
             onClick={() => router.push(`/doubts?problemId=${problem.id}`)}
             className="flex items-center space-x-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition border border-slate-700"
@@ -193,7 +231,7 @@ export default function ProblemWorkspacePage() {
 
           <div className="mt-auto bg-slate-950 p-3 rounded-lg border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Hidden test cases are reserved for final submission grading.</span>
+            <span>Hidden test cases are evaluated during final grading.</span>
           </div>
         </div>
 
@@ -204,8 +242,8 @@ export default function ProblemWorkspacePage() {
             <CodeEditor
               value={code}
               onChange={setCode}
-              language={problem.language}
-              starterCode={problem.starterCode}
+              language={selectedLanguage}
+              starterCode={getStarterCode(problem.slug, selectedLanguage)}
               disabled={executing}
             />
           </div>

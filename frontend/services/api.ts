@@ -71,6 +71,17 @@ class ApiService {
     return data;
   }
 
+  public async forgotPassword(email: string) {
+    return this.fetchApi<{
+      exists: boolean;
+      message: string;
+      user?: { name: string; role: string; email: string };
+    }>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  }
+
   public async getMe(): Promise<{ user: User }> {
     return this.fetchApi<{ user: User }>('/api/auth/me');
   }

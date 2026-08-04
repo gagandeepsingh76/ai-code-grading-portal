@@ -1,4 +1,4 @@
-import { ReviewStatus } from '@prisma/client';
+import { DoubtStatus, ReviewStatus } from '@prisma/client';
 import { AIFactory } from '../ai/AIFactory';
 import { prisma } from '../config/prisma';
 
@@ -18,7 +18,7 @@ export interface ReviewActionInput {
 export class AnswerWorkflowService {
   /**
    * Student creates a doubt.
-   * System creates Doubt record, triggers AI draft generation, and sets draft status to PENDING.
+   * System creates Doubt record (status = SUBMITTED), triggers AI draft generation, and sets draft status to PENDING.
    * Draft remains INVISIBLE to students until approved by a teacher!
    */
   public static async createDoubt(input: CreateDoubtInput) {
@@ -39,6 +39,7 @@ export class AnswerWorkflowService {
         problemId: input.problemId || null,
         title: input.title,
         content: input.content,
+        status: DoubtStatus.SUBMITTED,
       },
     });
 
@@ -73,12 +74,29 @@ export class AnswerWorkflowService {
   }
 
   /**
+   * Teacher marks a doubt as SEEN.
+   */
+  public static async markAsSeen(doubtId: string) {
+    const doubt = await prisma.doubt.findUnique({ where: { id: doubtId } });
+    if (doubt && doubt.status === DoubtStatus.SUBMITTED) {
+      await prisma.doubt.update({
+        where: { id: doubtId },
+        data: {
+          status: DoubtStatus.SEEN_BY_TEACHER,
+          seenAt: new Date(),
+        },
+      });
+    }
+  }
+
+  /**
    * Teacher edits a pending AI draft.
-   * State remains PENDING (or stays in PENDING state).
+   * State transitions to UNDER_REVIEW.
    */
   public static async editDraft(input: ReviewActionInput) {
     const draft = await prisma.aIAnswerDraft.findUnique({
       where: { id: input.draftId },
+      include: { doubt: true },
     });
 
     if (!draft) {
@@ -100,17 +118,30 @@ export class AnswerWorkflowService {
       },
     });
 
+    // Update parent doubt status to UNDER_REVIEW
+    if (draft.doubtId) {
+      await prisma.doubt.update({
+        where: { id: draft.doubtId },
+        data: {
+          status: DoubtStatus.UNDER_REVIEW,
+          seenAt: draft.doubt?.seenAt || new Date(),
+        },
+      });
+    }
+
     return updated;
   }
 
   /**
    * Teacher approves a pending draft.
    * State transition: PENDING -> APPROVED
+   * Doubt status -> RESOLVED
    * Only now does the content become visible on student doubt endpoints!
    */
   public static async approveDraft(input: ReviewActionInput) {
     const draft = await prisma.aIAnswerDraft.findUnique({
       where: { id: input.draftId },
+      include: { doubt: true },
     });
 
     if (!draft) {
@@ -123,7 +154,7 @@ export class AnswerWorkflowService {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      return tx.aIAnswerDraft.update({
+      const updatedDraft = await tx.aIAnswerDraft.update({
         where: { id: input.draftId },
         data: {
           editedContent: input.editedContent !== undefined ? input.editedContent : draft.editedContent,
@@ -132,6 +163,18 @@ export class AnswerWorkflowService {
           reviewedAt: new Date(),
         },
       });
+
+      if (draft.doubtId) {
+        await tx.doubt.update({
+          where: { id: draft.doubtId },
+          data: {
+            status: DoubtStatus.RESOLVED,
+            seenAt: draft.doubt?.seenAt || new Date(),
+          },
+        });
+      }
+
+      return updatedDraft;
     });
 
     return updated;
@@ -168,8 +211,7 @@ export class AnswerWorkflowService {
   }
 
   /**
-   * Student Query: Get all approved doubts.
-   * STRICT SECURITY: Filters database strictly for status === APPROVED.
+   * Student Query: Get all doubts with real status timeline.
    */
   public static async getApprovedDoubtsForStudents() {
     const doubts = await prisma.doubt.findMany({
@@ -184,17 +226,18 @@ export class AnswerWorkflowService {
           select: {
             id: true,
             status: true,
-            // ONLY return content if status === APPROVED
             generatedContent: true,
             editedContent: true,
             reviewedAt: true,
+            reviewedBy: {
+              select: { name: true },
+            },
           },
         },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    // Sanitize output: if draft is not APPROVED, omit content and set answerStatus to "Awaiting Teacher Review"
     return doubts.map((d) => {
       const isApproved = d.draft?.status === ReviewStatus.APPROVED;
       return {
@@ -204,8 +247,11 @@ export class AnswerWorkflowService {
         student: d.student,
         problem: d.problem,
         createdAt: d.createdAt,
+        seenAt: d.seenAt,
+        doubtStatus: d.status,
         status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
         answer: isApproved ? d.draft?.editedContent || d.draft?.generatedContent : null,
+        teacherName: isApproved ? d.draft?.reviewedBy?.name || 'Teacher' : null,
         reviewedAt: isApproved ? d.draft?.reviewedAt : null,
       };
     });
@@ -213,7 +259,6 @@ export class AnswerWorkflowService {
 
   /**
    * Student Query: Get specific doubt by ID.
-   * STRICT SECURITY: Only includes answer content if APPROVED.
    */
   public static async getApprovedDoubtByIdForStudent(id: string) {
     const doubt = await prisma.doubt.findUnique({
@@ -225,7 +270,11 @@ export class AnswerWorkflowService {
         problem: {
           select: { id: true, title: true, slug: true, description: true },
         },
-        draft: true,
+        draft: {
+          include: {
+            reviewedBy: { select: { name: true } },
+          },
+        },
       },
     });
 
@@ -242,8 +291,11 @@ export class AnswerWorkflowService {
       student: doubt.student,
       problem: doubt.problem,
       createdAt: doubt.createdAt,
+      seenAt: doubt.seenAt,
+      doubtStatus: doubt.status,
       status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
       answer: isApproved ? doubt.draft?.editedContent || doubt.draft?.generatedContent : null,
+      teacherName: isApproved ? doubt.draft?.reviewedBy?.name || 'Teacher' : null,
       reviewedAt: isApproved ? doubt.draft?.reviewedAt : null,
     };
   }

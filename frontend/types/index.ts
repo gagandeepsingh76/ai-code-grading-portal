@@ -90,13 +90,18 @@ export interface SubmissionHistoryItem {
   } | null;
 }
 
+export type DoubtStatus = 'SUBMITTED' | 'SEEN_BY_TEACHER' | 'UNDER_REVIEW' | 'RESOLVED';
+
 export interface DoubtItem {
   id: string;
   title: string;
   content: string;
   createdAt: string;
+  seenAt?: string | null;
+  doubtStatus: DoubtStatus;
   status: 'APPROVED' | 'PENDING_REVIEW';
   answer?: string | null;
+  teacherName?: string | null;
   reviewedAt?: string | null;
   student: {
     id: string;
@@ -120,6 +125,8 @@ export interface TeacherReviewItem {
     id: string;
     title: string;
     content: string;
+    status?: DoubtStatus;
+    seenAt?: string | null;
     student: {
       id: string;
       name: string;

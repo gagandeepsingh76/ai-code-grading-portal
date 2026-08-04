@@ -34,6 +34,13 @@ enum ReviewStatus {
   REJECTED
 }
 
+enum DoubtStatus {
+  SUBMITTED
+  SEEN_BY_TEACHER
+  UNDER_REVIEW
+  RESOLVED
+}
+
 model User {
   id           String          @id @default(uuid())
   email        String          @unique
@@ -139,12 +146,15 @@ model Doubt {
   problem   Problem?       @relation(fields: [problemId], references: [id], onDelete: SetNull)
   title     String
   content   String
+  status    DoubtStatus    @default(SUBMITTED)
+  seenAt    DateTime?
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   draft     AIAnswerDraft?
 
   @@index([studentId])
   @@index([problemId])
+  @@index([status])
   @@map("doubts")
 }
 
