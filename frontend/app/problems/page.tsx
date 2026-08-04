@@ -82,8 +82,8 @@ export default function ProblemsPage() {
                   >
                     {prob.difficulty}
                   </span>
-                  <span className="bg-slate-800 text-slate-400 text-[10px] px-2 py-0.5 rounded font-mono">
-                    {prob.language}
+                  <span className="bg-slate-800/80 text-sky-400 text-[10px] px-2 py-0.5 rounded-lg border border-slate-700/60 font-mono font-bold uppercase">
+                    JS • Python • C++ • Java • C
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">

@@ -98,6 +98,7 @@ export interface DoubtItem {
   content: string;
   createdAt: string;
   seenAt?: string | null;
+  studentDismissedAt?: string | null;
   doubtStatus: DoubtStatus;
   status: 'APPROVED' | 'PENDING_REVIEW';
   answer?: string | null;

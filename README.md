@@ -6,30 +6,55 @@ An AI-assisted academic coding assessment and doubt-resolution platform where st
 
 ## Overview
 
-**GradedAI** addresses two key challenges in computer science education:
-1. **Instant, Multi-Language Code Evaluation**: Automates deterministic test-case execution across **Python, Java, C++, JavaScript, and C**, paired with qualitative feedback from Gemini AI.
-2. **Moderated Doubt Resolution Workflow**: Allows students to ask programming questions while ensuring all AI-generated draft answers undergo human teacher verification, state tracking, and approval before public release.
+**GradedAI** addresses key challenges in computer science education:
+1. **Instant, Multi-Language Code Evaluation**: Automates deterministic test-case execution across **JavaScript, Python 3, Java, C++, and C**, paired with qualitative feedback from Gemini AI.
+2. **IDE-Style Resizable Workspace**: Provides a drag-and-resize coding environment with full-screen editor support.
+3. **Moderated Doubt Resolution Workflow**: Allows students to ask programming questions while ensuring all AI-generated draft answers undergo human teacher verification, state tracking, and approval before public release.
+4. **Real Backend Notifications**: Notifies students when their doubts have been resolved by teachers upon login or dashboard entry.
+
+---
+
+## Live Demo
+
+- **Frontend Application**: [https://ai-code-grading-portal-frontend.vercel.app](https://ai-code-grading-portal-frontend.vercel.app)
+- **Backend Service**: [https://ai-code-grading-portal-backend.onrender.com](https://ai-code-grading-portal-backend.onrender.com)
+- **Backend Health Check**: [https://ai-code-grading-portal-backend.onrender.com/api/health](https://ai-code-grading-portal-backend.onrender.com/api/health)
+
+---
+
+## Demo / Reviewer Credentials
+
+For evaluation and testing, click **Reviewer Access** on the login page or use the credentials below:
+
+| Role | Name | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Student** | **Gagandeep Singh** | `student@example.com` | `student123` |
+| **Teacher** | **Dr. Priya Sharma** | `teacher@example.com` | `teacher123` |
+
+*Note: These are demo environment evaluation credentials.*
 
 ---
 
 ## Key Features
 
-- ⚡ **Multi-Language Code Sandbox**: Solves coding problems using Python, Java, C++, JavaScript, or C with instant input/output feedback.
-- 🎯 **Automated Test-Case Grading**: Evaluates student code against public sample cases and hidden edge-case test suites.
+- ⚡ **Multi-Language Execution Engine**: Execute code in **JavaScript, Python 3, Java, C++, and C** with instant input/output feedback via Piston Remote API and local fallbacks.
+- 🎯 **Deterministic Test-Case Grading**: Evaluates student code against public sample cases and hidden edge-case test suites.
 - 🤖 **Gemini-Powered AI Feedback**: Generates detailed code reviews covering strengths, areas of improvement, and time/space complexity analysis.
-- 👥 **Role-Based LMS Access**: Separate, tailored user experiences for **Students** (Aarav Sharma) and **Teachers** (Dr. Priya Sharma).
-- 📌 **Interactive Doubt Board**: Track doubt state progression live (`Submitted ✓` ➔ `Seen by Teacher ✓` ➔ `Under Review ✓` ➔ `Teacher Replied / Resolved ✓`).
-- ✍️ **Teacher Review Workspace**: Teachers inspect, edit, approve, or reject AI-generated doubt answers prior to publication.
-- 📊 **Dynamic LMS Dashboards**: Dynamic progress cards for attempted problems, grade pass rates, and active doubt status.
-- 🔐 **Safe Password Recovery**: Built-in credential verification modal for academic portal login.
+- 💻 **Resizable IDE-Style Coding Workspace**: Drag-and-drop resizable split panes between problem descriptions, Monaco editor, and output panels, plus Expand/Fullscreen mode.
+- 👥 **Role-Based LMS Access**: Tailored user experiences for **Students** (Gagandeep Singh) and **Teachers** (Dr. Priya Sharma).
+- 🔔 **Student Resolution Notifications**: Real backend-driven notification system informing students when doubts are resolved by teachers.
+- ☀/🌙 **Light & Dark Theme Toggle**: Full theme support with user preference persistence and hydration safety.
+- 📌 **Interactive Doubt Board & Timeline**: Live doubt state progression (`Submitted ✓` ➔ `Seen by Teacher ✓` ➔ `Under Review ✓` ➔ `Teacher Replied / Resolved ✓`).
+- ✍️ **Teacher Review Workspace**: Teachers inspect, edit, approve, or reject AI-generated doubt answers prior to student publication.
+- 🔑 **Reviewer Access Modal**: 1-click login popup and copyable credentials for evaluator access.
 
 ---
 
-## System Architecture
+## Architecture
 
 ```mermaid
 graph TD
-    User([Student / Teacher User]) <-->|HTTPS / React| FE[Next.js Frontend / Vercel]
+    User([Student / Teacher User]) <-->|HTTPS / React 18| FE[Next.js 14 Frontend / Vercel]
     FE <-->|REST API + JWT Auth| BE[Express Backend / Render]
     
     subgraph Core Infrastructure Layer
@@ -41,27 +66,25 @@ graph TD
 
 ---
 
-## Academic Workflows
+## Student Workflow
 
-### 1. Student Code Grading Workflow
-```
-Student Selects Problem ➔ Chooses Language (Python/Java/C++/JS/C) ➔ Writes Solution
-    ➔ Run Sample Tests (Public Cases)
-    ➔ Submit Final Solution
-    ➔ Piston / Execution Engine Runs Hidden Test Suite
-    ➔ Deterministic Score Calculated (0–100%)
-    ➔ Gemini AI Generates Qualitative Review
-    ➔ Submission Record & AI Feedback Saved to Supabase
-```
+1. **Login**: Authenticate as Gagandeep Singh (`student@example.com`).
+2. **Select Problem**: Choose from 12 algorithm challenges.
+3. **Write Solution**: Write code in JavaScript, Python 3, Java, C++, or C.
+4. **Run Sample Tests**: Verify output against public sample cases.
+5. **Submit Solution**: Evaluate against hidden test cases for final 0–100% grade score.
+6. **Qualitative Review**: Inspect Gemini AI code review (strengths, improvements, time & space complexity).
+7. **Ask Doubt**: Submit a programming question if stuck.
+8. **Receive Notification**: Log in after teacher approval to view the notification banner, notification bell badge, and verified solution timeline.
 
-### 2. Moderated Doubt Resolution Workflow
-```
-Student Posts Question ➔ System Stores Doubt ('SUBMITTED') ➔ Gemini Generates AI Draft Answer ('PENDING')
-    ➔ Teacher Opens Queue ➔ System Marks Doubt ('SEEN_BY_TEACHER')
-    ➔ Teacher Edits Draft ➔ Status ('UNDER_REVIEW')
-    ➔ Teacher Approves & Publishes ➔ Doubt Marked ('RESOLVED')
-    ➔ Verified Solution Published to Student Doubt Board
-```
+---
+
+## Teacher Workflow
+
+1. **Login**: Authenticate as Dr. Priya Sharma (`teacher@example.com`).
+2. **Inspect Review Queue**: View pending student doubts and AI-generated answer drafts.
+3. **Review & Edit Draft**: Modify the AI draft for accuracy.
+4. **Approve & Resolve**: Approve the answer, updating doubt status to `RESOLVED` and publishing it to the student board.
 
 ---
 
@@ -73,8 +96,8 @@ Student Posts Question ➔ System Stores Doubt ('SUBMITTED') ➔ Gemini Generate
 | **Backend** | Node.js, Express, TypeScript, Zod, JWT, Helmet |
 | **Database & ORM** | Supabase PostgreSQL, Prisma ORM |
 | **Artificial Intelligence** | Google Gemini AI (`@google/generative-ai`) |
-| **Code Execution** | Piston Remote Execution Engine & Native Compiler Engine |
-| **Deployment** | Frontend on Vercel, Backend on Render, Database on Supabase |
+| **Code Execution** | Remote Piston Sandbox API & Native Fallback Execution Engine |
+| **Deployment** | Vercel (Frontend), Render (Backend), Supabase (Database) |
 
 ---
 
@@ -109,9 +132,10 @@ CODE_EXECUTION_PROVIDER=piston
 SANDBOX_API_URL=https://emkc.org/api/v2/piston
 ```
 
-Sync Database Schema & Seed Data:
+Validate & Sync Prisma Schema:
 ```bash
-npx prisma db push
+npx prisma validate
+npx prisma generate
 npm run seed
 ```
 
@@ -140,87 +164,37 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Demo Accounts
+## Environment Variables Overview
 
-For demonstration and grading evaluation, use the following demo credentials:
+### Backend Required Variable Names
+- `NODE_ENV`
+- `PORT`
+- `FRONTEND_URL`
+- `DATABASE_URL`
+- `DIRECT_URL`
+- `GEMINI_API_KEY`
+- `AI_PROVIDER`
+- `CODE_EXECUTION_PROVIDER`
+- `SANDBOX_API_URL`
+- `SANDBOX_API_KEY` *(optional)*
+- `JWT_SECRET`
 
-| Role | Name | Email | Password |
-| :--- | :--- | :--- | :--- |
-| **Student** | Aarav Sharma | `student@example.com` | `student123` |
-| **Teacher** | Dr. Priya Sharma | `teacher@example.com` | `teacher123` |
-
-*Or use the 1-Click Evaluation Login buttons on the login page.*
-
----
-
-## API Overview
-
-### Authentication
-- `POST /api/auth/login`: Authenticates credentials & returns JWT token.
-- `POST /api/auth/forgot-password`: Verifies user account and provides demo password recovery hint.
-- `GET /api/auth/me`: Retrieves current authenticated user context.
-
-### Problems & Execution
-- `GET /api/problems`: Returns all 12 algorithm problems.
-- `GET /api/problems/:id`: Retrieves detailed problem statement and test cases.
-- `POST /api/problems/:id/run`: Executes code against public sample test cases.
-- `POST /api/problems/:id/submit`: Evaluates code against hidden test cases, calculates score, and generates Gemini feedback.
-
-### Doubt Resolution Workflow
-- `POST /api/doubts`: Student posts a doubt; generates pending AI draft.
-- `GET /api/doubts`: Returns public doubts with state timelines.
-- `GET /api/teacher/reviews`: Teacher fetches pending review queue.
-- `PATCH /api/teacher/reviews/:id/edit`: Teacher updates AI draft.
-- `POST /api/teacher/reviews/:id/approve`: Teacher approves and publishes answer (`RESOLVED`).
-- `POST /api/teacher/reviews/:id/reject`: Teacher rejects AI draft.
+### Frontend Required Variable Names
+- `NEXT_PUBLIC_API_URL`
 
 ---
 
-## Project Structure
+## Screenshots Gallery
 
-```
-ai-code-grading-portal/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma       # Database schema (User, Problem, Submission, Doubt, AIAnswerDraft)
-│   │   └── seed.ts             # Seeds Indian demo users & 12 algorithm problems
-│   ├── src/
-│   │   ├── ai/                 # Gemini AI integration factory & prompts
-│   │   ├── sandbox/            # Piston & local compiler execution providers
-│   │   ├── routes/             # Express API routes (auth, problems, doubts, teacher)
-│   │   ├── workflows/          # Doubt resolution & state transition services
-│   │   └── server.ts           # Server entry point
-├── frontend/
-│   ├── app/
-│   │   ├── login/              # Portal login & Password recovery modal
-│   │   ├── dashboard/          # Student dashboard with live dynamic metrics
-│   │   ├── problems/           # Problem list & multi-language coding workspace
-│   │   ├── submissions/        # Submission history & Gemini code reviews
-│   │   ├── doubts/             # Interactive Doubt Board & resolution timeline
-│   │   └── teacher/            # Teacher moderation review workspace
-│   ├── components/         # CodeEditor, OutputPanel, Navbar
-│   └── utils/                  # Multi-language starter code templates
-└── README.md
-```
+Screenshots are organized under [`docs/screenshots/`](file:///c:/Users/HP/OneDrive/Documents/Desktop/New%20folder/docs/screenshots/):
 
----
-
-## Portal Interface Showcase
-
-### 1. Portal Login & Password Recovery
-*Academic portal authentication with 1-click evaluation access and password recovery dialog.*
-
-### 2. Student Dashboard
-*Dynamic performance metrics showing problems attempted, pass rates, average grade, and doubt status.*
-
-### 3. Multi-Language Code Workspace
-*Algorithm workspace with dropdown selection for Python, Java, C++, JavaScript, and C.*
-
-### 4. Interactive Doubt Board & Timeline
-*Live doubt tracking timeline (`Submitted ✓` ➔ `Seen by Teacher ✓` ➔ `Under Review ✓` ➔ `Teacher Replied / Resolved ✓`).*
-
-### 5. Teacher Moderation Queue
-*Teacher portal for editing, approving, and publishing AI-suggested responses to students.*
+- `login.png` — Login page & Reviewer Access modal
+- `student-dashboard.png` — Student dashboard & metrics
+- `problem-workspace.png` — Resizable multi-language IDE workspace
+- `grading-result.png` — Deterministic test grading & Gemini AI code review
+- `doubt-board.png` — Student doubt board & resolution activity timeline
+- `teacher-review.png` — Teacher moderation workspace & AI draft editor
+- `light-theme.png` — Light mode UI overview
 
 ---
 
@@ -229,11 +203,3 @@ ai-code-grading-portal/
 - **Frontend**: Deployed on **Vercel** connected to `main` branch.
 - **Backend**: Deployed on **Render** (Node.js web service).
 - **Database**: Hosted on **Supabase PostgreSQL** with connection pooling.
-
----
-
-## Future Enhancements
-
-- 📈 Extended analytics graph for student progress over academic terms.
-- 🔔 Live WebSocket notifications for teacher responses on student doubts.
-- 🛡️ Plagiarism similarity detection across student submissions.

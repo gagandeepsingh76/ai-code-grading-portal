@@ -3,7 +3,20 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../services/api';
-import { Code2, LogIn, ShieldAlert, UserCheck, GraduationCap, KeyRound, CheckCircle2, Cpu, X } from 'lucide-react';
+import { ReviewerAccessModal } from '../../components/ReviewerAccessModal';
+import {
+  Code2,
+  LogIn,
+  ShieldAlert,
+  UserCheck,
+  GraduationCap,
+  KeyRound,
+  CheckCircle2,
+  Cpu,
+  X,
+  Sparkles,
+  ShieldCheck,
+} from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,12 +24,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showReviewerModal, setShowReviewerModal] = useState(false);
 
   // Forgot Password Modal State
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
-  const [resetResult, setResetResult] = useState<{ exists: boolean; message: string; user?: any } | null>(null);
+  const [resetResult, setResetResult] = useState<{ exists: boolean; message: string; user?: any } | null>(
+    null
+  );
   const [resetError, setResetError] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -82,9 +98,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto my-12 bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 shadow-2xl font-sans">
-      <div className="text-center mb-8">
-        <div className="inline-flex bg-sky-500/10 p-3 rounded-full border border-sky-500/20 text-sky-400 mb-3">
+    <div className="max-w-md mx-auto my-8 sm:my-12 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl font-sans backdrop-blur-md relative overflow-hidden">
+      {/* Decorative ambient gradient */}
+      <div className="absolute -top-24 -right-24 w-48 h-48 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="text-center mb-6">
+        <div className="inline-flex bg-sky-500/10 p-3 rounded-2xl border border-sky-500/20 text-sky-400 mb-3 shadow-md">
           <Code2 className="w-8 h-8" />
         </div>
         <h1 className="text-2xl font-bold text-white tracking-tight">Academic Portal Login</h1>
@@ -93,27 +113,43 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {/* 1-Click Evaluation Login Section */}
-      <div className="mb-6 bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-3">
-        <span className="block text-xs font-semibold text-sky-400 uppercase tracking-wider text-center">
-          ⚡ 1-Click Evaluation Quick Login
-        </span>
-        <div className="grid grid-cols-2 gap-2">
+      {/* Prominent Reviewer Access Card Button */}
+      <div className="mb-6 bg-gradient-to-r from-sky-950/60 via-slate-950 to-indigo-950/60 p-4 rounded-xl border border-sky-500/30 space-y-3 shadow-lg relative group">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center space-x-1 text-xs font-bold text-sky-400 uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+            <span>Reviewer & Evaluator Access</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowReviewerModal(true)}
+            className="text-[11px] text-sky-300 hover:text-white font-bold underline underline-offset-2 flex items-center gap-1"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>View Demo Credentials</span>
+          </button>
+        </div>
+
+        <p className="text-[11px] text-slate-300 leading-relaxed">
+          Quickly switch between Student (<strong className="text-sky-300">Gagandeep Singh</strong>) and Teacher (<strong className="text-amber-300">Dr. Priya Sharma</strong>) roles.
+        </p>
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
           <button
             type="button"
             onClick={() => handleDemoLogin('STUDENT')}
             disabled={isLoading}
-            className="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-sky-300 rounded-lg text-xs font-semibold border border-slate-700 transition disabled:opacity-50"
+            className="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 rounded-lg text-xs font-bold border border-sky-500/40 transition disabled:opacity-50"
           >
             <GraduationCap className="w-4 h-4 text-sky-400" />
-            <span>Aarav (Student)</span>
+            <span>Gagandeep (Student)</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleDemoLogin('TEACHER')}
             disabled={isLoading}
-            className="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 rounded-lg text-xs font-semibold border border-amber-500/30 transition disabled:opacity-50"
+            className="flex items-center justify-center space-x-1.5 py-2.5 px-3 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg text-xs font-bold border border-amber-500/40 transition disabled:opacity-50"
           >
             <UserCheck className="w-4 h-4 text-amber-400" />
             <span>Dr. Priya (Teacher)</span>
@@ -123,12 +159,14 @@ export default function LoginPage() {
 
       <div className="relative flex py-2 items-center mb-6">
         <div className="flex-grow border-t border-slate-800"></div>
-        <span className="flex-shrink mx-4 text-[11px] text-slate-500 uppercase tracking-wider">or login with credentials</span>
+        <span className="flex-shrink mx-4 text-[11px] text-slate-500 uppercase tracking-wider font-semibold">
+          or login with credentials
+        </span>
         <div className="flex-grow border-t border-slate-800"></div>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-rose-950/50 border border-rose-500/40 text-rose-200 rounded-lg text-xs flex items-center space-x-2">
+        <div className="mb-4 p-3 bg-rose-950/60 border border-rose-500/40 text-rose-200 rounded-xl text-xs flex items-center space-x-2">
           <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
           <span>{error}</span>
         </div>
@@ -136,20 +174,20 @@ export default function LoginPage() {
 
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+          <label className="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition"
             placeholder="student@example.com"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-medium text-slate-300">Password</label>
+            <label className="block text-xs font-semibold text-slate-300">Password</label>
             <button
               type="button"
               onClick={openForgotModal}
@@ -163,7 +201,7 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-sky-500 transition"
             placeholder="••••••••"
           />
         </div>
@@ -171,17 +209,23 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg text-sm transition flex items-center justify-center space-x-2 disabled:opacity-50 shadow-md"
+          className="w-full py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl text-sm transition flex items-center justify-center space-x-2 disabled:opacity-50 shadow-lg shadow-sky-500/20"
         >
           <LogIn className="w-4 h-4" />
           <span>{isLoading ? 'Authenticating...' : 'Sign In'}</span>
         </button>
       </form>
 
+      {/* Reviewer Credentials Modal */}
+      <ReviewerAccessModal
+        isOpen={showReviewerModal}
+        onClose={() => setShowReviewerModal(false)}
+      />
+
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-sky-400" />
@@ -189,27 +233,31 @@ export default function LoginPage() {
               </h3>
               <button
                 onClick={() => setShowForgotModal(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed">
-              Enter your registered academic email address to check account recovery options in this demo environment.
+              Enter your registered academic email address to check account recovery options in this evaluation demo.
             </p>
 
             {resetError && (
-              <div className="p-3 bg-rose-950/50 border border-rose-500/40 text-rose-200 text-xs rounded-lg flex items-center space-x-2">
+              <div className="p-3 bg-rose-950/50 border border-rose-500/40 text-rose-200 text-xs rounded-xl flex items-center space-x-2">
                 <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
                 <span>{resetError}</span>
               </div>
             )}
 
             {resetResult && (
-              <div className={`p-4 rounded-xl border text-xs space-y-2 ${
-                resetResult.exists ? 'bg-sky-950/40 border-sky-500/40 text-sky-200' : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
-              }`}>
+              <div
+                className={`p-4 rounded-xl border text-xs space-y-2 ${
+                  resetResult.exists
+                    ? 'bg-sky-950/40 border-sky-500/40 text-sky-200'
+                    : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                }`}
+              >
                 <div className="flex items-center space-x-2 font-semibold text-sm">
                   {resetResult.exists ? (
                     <>
@@ -226,8 +274,12 @@ export default function LoginPage() {
                 <p className="leading-relaxed text-slate-300">{resetResult.message}</p>
                 {resetResult.user && (
                   <div className="pt-2 border-t border-slate-800/80 font-mono text-[11px] text-slate-400 space-y-1">
-                    <div>User: <strong className="text-white">{resetResult.user.name}</strong></div>
-                    <div>Role: <strong className="text-sky-300">{resetResult.user.role}</strong></div>
+                    <div>
+                      User: <strong className="text-white">{resetResult.user.name}</strong>
+                    </div>
+                    <div>
+                      Role: <strong className="text-sky-300">{resetResult.user.role}</strong>
+                    </div>
                   </div>
                 )}
               </div>
@@ -235,14 +287,16 @@ export default function LoginPage() {
 
             <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Registered Email Address</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Registered Email Address
+                </label>
                 <input
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   required
                   placeholder="student@example.com or teacher@example.com"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 focus:outline-none focus:border-sky-500 font-mono"
                 />
               </div>
 
@@ -250,14 +304,14 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs hover:bg-slate-700 transition"
+                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs hover:bg-slate-700 transition"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="px-5 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg text-xs transition disabled:opacity-50 flex items-center space-x-1.5"
+                  className="px-5 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl text-xs transition disabled:opacity-50 flex items-center space-x-1.5 shadow-md"
                 >
                   {resetLoading ? (
                     <>

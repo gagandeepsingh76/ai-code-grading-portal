@@ -24,7 +24,7 @@ async function main() {
   const student = await prisma.user.create({
     data: {
       email: 'student@example.com',
-      name: 'Aarav Sharma (Student)',
+      name: 'Gagandeep Singh (Student)',
       passwordHash: studentPasswordHash,
       role: 'STUDENT',
     },

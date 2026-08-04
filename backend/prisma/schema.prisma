@@ -147,8 +147,9 @@ model Doubt {
   title     String
   content   String
   status    DoubtStatus    @default(SUBMITTED)
-  seenAt    DateTime?
-  createdAt DateTime       @default(now())
+  seenAt             DateTime?
+  studentDismissedAt DateTime?
+  createdAt          DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   draft     AIAnswerDraft?
 

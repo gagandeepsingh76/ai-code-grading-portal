@@ -57,4 +57,21 @@ router.get('/:id', authenticate, async (req, res, next) => {
   }
 });
 
+// PATCH /api/doubts/:id/dismiss-notification (Dismiss resolved doubt notification)
+router.patch('/:id/dismiss-notification', authenticate, async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    await AnswerWorkflowService.dismissNotification(id, req.user!.id);
+    return res.json({ message: 'Notification dismissed successfully' });
+  } catch (err: any) {
+    if (err.message.includes('not found')) {
+      return res.status(404).json({ error: err.message });
+    }
+    if (err.message.includes('Forbidden')) {
+      return res.status(403).json({ error: err.message });
+    }
+    next(err);
+  }
+});
+
 export default router;

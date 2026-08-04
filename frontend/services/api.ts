@@ -152,6 +152,12 @@ class ApiService {
     return this.fetchApi<{ doubt: DoubtItem }>(`/api/doubts/${id}`);
   }
 
+  public async dismissNotification(id: string) {
+    return this.fetchApi<{ message: string }>(`/api/doubts/${id}/dismiss-notification`, {
+      method: 'PATCH',
+    });
+  }
+
   // Teacher Review APIs
   public async getPendingReviews(): Promise<{ reviews: TeacherReviewItem[] }> {
     return this.fetchApi<{ reviews: TeacherReviewItem[] }>('/api/teacher/reviews');

@@ -5,15 +5,29 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../services/api';
 import { User } from '../types';
-import { Code2, HelpCircle, LayoutDashboard, LogOut, CheckSquare, History, UserCheck } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
+import { NotificationBell } from './NotificationBell';
+import {
+  Code2,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  CheckSquare,
+  History,
+  UserCheck,
+  Menu,
+  X,
+} from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    api.getMe()
+    api
+      .getMe()
       .then((res) => setUser(res.user))
       .catch(() => setUser(null));
   }, [pathname]);
@@ -25,17 +39,21 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50">
+    <header className="bg-slate-900/90 dark:bg-slate-900/90 border-b border-slate-800 dark:border-slate-800 text-white sticky top-0 z-40 backdrop-blur-md transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
           <Link href="/dashboard" className="flex items-center space-x-3 group">
-            <div className="bg-sky-500 p-2 rounded-lg text-slate-900 font-bold group-hover:bg-sky-400 transition">
+            <div className="bg-sky-500 p-2 rounded-xl text-slate-900 font-bold group-hover:bg-sky-400 transition shadow-md shadow-sky-500/20">
               <Code2 className="w-5 h-5 text-white" />
             </div>
             <div>
-              <span className="font-bold text-lg text-white tracking-wide">Graded<span className="text-sky-400">AI</span></span>
-              <span className="hidden sm:inline-block ml-2 text-xs bg-slate-800 text-sky-300 px-2 py-0.5 rounded border border-slate-700">LMS Portal</span>
+              <span className="font-bold text-lg text-white tracking-wide">
+                Graded<span className="text-sky-400">AI</span>
+              </span>
+              <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-bold bg-slate-800 dark:bg-slate-800 text-sky-300 px-2 py-0.5 rounded border border-slate-700">
+                LMS Portal
+              </span>
             </div>
           </Link>
 
@@ -44,8 +62,10 @@ export const Navbar: React.FC = () => {
             <nav className="hidden md:flex space-x-1">
               <Link
                 href="/dashboard"
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
-                  pathname === '/dashboard' ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  pathname === '/dashboard'
+                    ? 'bg-slate-800 text-sky-400'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
                 }`}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -54,8 +74,10 @@ export const Navbar: React.FC = () => {
 
               <Link
                 href="/problems"
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
-                  pathname.startsWith('/problems') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  pathname.startsWith('/problems')
+                    ? 'bg-slate-800 text-sky-400'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
                 }`}
               >
                 <Code2 className="w-4 h-4" />
@@ -64,8 +86,10 @@ export const Navbar: React.FC = () => {
 
               <Link
                 href="/submissions"
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
-                  pathname.startsWith('/submissions') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  pathname.startsWith('/submissions')
+                    ? 'bg-slate-800 text-sky-400'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
                 }`}
               >
                 <History className="w-4 h-4" />
@@ -74,8 +98,10 @@ export const Navbar: React.FC = () => {
 
               <Link
                 href="/doubts"
-                className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition ${
-                  pathname.startsWith('/doubts') ? 'bg-slate-800 text-sky-400' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+                  pathname.startsWith('/doubts')
+                    ? 'bg-slate-800 text-sky-400'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
                 }`}
               >
                 <HelpCircle className="w-4 h-4" />
@@ -85,7 +111,7 @@ export const Navbar: React.FC = () => {
               {user.role === 'TEACHER' && (
                 <Link
                   href="/teacher"
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-md text-sm font-medium transition border ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition border ${
                     pathname.startsWith('/teacher')
                       ? 'bg-amber-900/40 text-amber-300 border-amber-500/50'
                       : 'text-amber-400 border-amber-500/30 hover:bg-amber-950/50'
@@ -98,13 +124,17 @@ export const Navbar: React.FC = () => {
             </nav>
           )}
 
-          {/* User Profile & Demo State */}
+          {/* Controls: Theme Toggle + Notification Bell + User Profile */}
           <div className="flex items-center space-x-3">
+            <ThemeToggle />
+
+            {user && <NotificationBell user={user} />}
+
             {user ? (
               <div className="flex items-center space-x-3">
                 <div className="hidden sm:flex flex-col text-right">
-                  <span className="text-sm font-medium text-slate-200">{user.name}</span>
-                  <span className="text-xs text-sky-400 font-mono font-semibold flex items-center justify-end gap-1">
+                  <span className="text-xs sm:text-sm font-bold text-slate-200">{user.name}</span>
+                  <span className="text-[10px] text-sky-400 font-mono font-semibold flex items-center justify-end gap-1 uppercase">
                     <UserCheck className="w-3 h-3" />
                     {user.role}
                   </span>
@@ -112,7 +142,7 @@ export const Navbar: React.FC = () => {
                 <button
                   onClick={handleLogout}
                   title="Logout"
-                  className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition"
+                  className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition border border-slate-700/60"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -120,13 +150,71 @@ export const Navbar: React.FC = () => {
             ) : (
               <Link
                 href="/login"
-                className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition"
+                className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition shadow-md"
               >
                 Login
               </Link>
             )}
+
+            {/* Mobile Hamburger Toggle */}
+            {user && (
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white transition"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {user && mobileMenuOpen && (
+          <nav className="md:hidden py-3 px-2 border-t border-slate-800 space-y-1 bg-slate-900 font-sans">
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              <LayoutDashboard className="w-4 h-4 text-sky-400" />
+              <span>Dashboard</span>
+            </Link>
+            <Link
+              href="/problems"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              <Code2 className="w-4 h-4 text-sky-400" />
+              <span>Problems</span>
+            </Link>
+            <Link
+              href="/submissions"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              <History className="w-4 h-4 text-sky-400" />
+              <span>Submissions</span>
+            </Link>
+            <Link
+              href="/doubts"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm text-slate-200 hover:bg-slate-800"
+            >
+              <HelpCircle className="w-4 h-4 text-sky-400" />
+              <span>Doubt Board</span>
+            </Link>
+            {user.role === 'TEACHER' && (
+              <Link
+                href="/teacher"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm text-amber-400 hover:bg-slate-800 font-semibold"
+              >
+                <CheckSquare className="w-4 h-4 text-amber-400" />
+                <span>Teacher Dashboard</span>
+              </Link>
+            )}
+          </nav>
+        )}
       </div>
     </header>
   );

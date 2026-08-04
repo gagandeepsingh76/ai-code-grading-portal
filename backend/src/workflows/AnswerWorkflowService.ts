@@ -248,6 +248,7 @@ export class AnswerWorkflowService {
         problem: d.problem,
         createdAt: d.createdAt,
         seenAt: d.seenAt,
+        studentDismissedAt: d.studentDismissedAt,
         doubtStatus: d.status,
         status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
         answer: isApproved ? d.draft?.editedContent || d.draft?.generatedContent : null,
@@ -292,12 +293,33 @@ export class AnswerWorkflowService {
       problem: doubt.problem,
       createdAt: doubt.createdAt,
       seenAt: doubt.seenAt,
+      studentDismissedAt: doubt.studentDismissedAt,
       doubtStatus: doubt.status,
       status: isApproved ? 'APPROVED' : 'PENDING_REVIEW',
       answer: isApproved ? doubt.draft?.editedContent || doubt.draft?.generatedContent : null,
       teacherName: isApproved ? doubt.draft?.reviewedBy?.name || 'Teacher' : null,
       reviewedAt: isApproved ? doubt.draft?.reviewedAt : null,
     };
+  }
+
+  /**
+   * Student action: Dismiss resolved doubt notification.
+   */
+  public static async dismissNotification(doubtId: string, studentId: string) {
+    const doubt = await prisma.doubt.findUnique({ where: { id: doubtId } });
+    if (!doubt) {
+      throw new Error('Doubt not found');
+    }
+    if (doubt.studentId !== studentId) {
+      throw new Error('Forbidden: Cannot dismiss notification for another student');
+    }
+
+    return prisma.doubt.update({
+      where: { id: doubtId },
+      data: {
+        studentDismissedAt: new Date(),
+      },
+    });
   }
 
   /**
