@@ -117,32 +117,32 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
     <div
       className={`flex flex-col font-sans transition-all duration-200 ${
         isFullscreen
-          ? 'fixed inset-0 z-50 bg-slate-950 p-4 space-y-4 overflow-hidden'
+          ? 'fixed inset-0 z-50 bg-slate-900 dark:bg-slate-950 p-4 space-y-4 overflow-hidden'
           : 'h-[calc(100vh-6.5rem)] space-y-4'
       }`}
     >
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 dark:bg-slate-900/90 border border-slate-800 p-3 rounded-xl shrink-0 shadow-lg backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl shrink-0 shadow-md backdrop-blur-md">
         <div className="flex items-center space-x-3">
           {!isFullscreen && (
             <button
               onClick={() => router.push('/problems')}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700/60"
+              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition border border-slate-300 dark:border-slate-700/60"
               title="Back to Problems"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
 
-          <h1 className="font-bold text-base text-white tracking-tight flex items-center gap-2">
+          <h1 className="font-bold text-base text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             {problem.title}
             <span
               className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider ${
                 problem.difficulty === 'EASY'
-                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30'
                   : problem.difficulty === 'MEDIUM'
-                  ? 'bg-amber-950 text-amber-400 border border-amber-500/30'
-                  : 'bg-rose-950 text-rose-400 border border-rose-500/30'
+                  ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30'
+                  : 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-400 border border-rose-300 dark:border-rose-500/30'
               }`}
             >
               {problem.difficulty}
@@ -153,16 +153,16 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
         {/* Multi-Language Selector & Action Controls */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Language Selector */}
-          <div className="flex items-center space-x-1.5 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800 shadow-inner">
-            <Code2 className="w-4 h-4 text-sky-400 shrink-0" />
+          <div className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 shadow-inner">
+            <Code2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
             <select
               value={selectedLanguage}
               onChange={(e) => onLanguageChange(e.target.value)}
               disabled={executing}
-              className="bg-transparent text-xs font-semibold text-sky-300 focus:outline-none cursor-pointer uppercase tracking-wider"
+              className="bg-transparent text-xs font-bold text-sky-700 dark:text-sky-300 focus:outline-none cursor-pointer uppercase tracking-wider"
             >
               {supportedLanguages.map((lang) => (
-                <option key={lang.id} value={lang.id} className="bg-slate-900 text-slate-100">
+                <option key={lang.id} value={lang.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                   {lang.label}
                 </option>
               ))}
@@ -172,9 +172,9 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
           {!isFullscreen && (
             <button
               onClick={() => router.push(`/doubts?problemId=${problem.id}`)}
-              className="flex items-center space-x-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition border border-slate-700"
+              className="flex items-center space-x-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg transition border border-slate-300 dark:border-slate-700"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
+              <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
               <span className="hidden sm:inline">Ask Doubt</span>
             </button>
           )}
@@ -182,7 +182,7 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
           <button
             onClick={onRun}
             disabled={executing}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-bold rounded-lg transition border border-sky-500/30 disabled:opacity-50"
+            className="flex items-center space-x-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-600 dark:text-sky-400 text-xs font-bold rounded-lg transition border border-sky-300 dark:border-sky-500/30 disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             <span>Run Sample Tests</span>
@@ -203,18 +203,18 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
             title={isFullscreen ? 'Exit Fullscreen Mode' : 'Fullscreen / Expand Workspace'}
             className={`p-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 border ${
               isFullscreen
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
-                : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40 hover:bg-amber-200 dark:hover:bg-amber-500/30'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             {isFullscreen ? (
               <>
-                <Minimize2 className="w-4 h-4 text-amber-400" />
+                <Minimize2 className="w-4 h-4 text-amber-500" />
                 <span className="hidden md:inline">Exit Fullscreen</span>
               </>
             ) : (
               <>
-                <Maximize2 className="w-4 h-4 text-sky-400" />
+                <Maximize2 className="w-4 h-4 text-sky-500 dark:text-sky-400" />
                 <span className="hidden md:inline">Expand Workspace</span>
               </>
             )}
@@ -225,7 +225,7 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
       {/* Workspace Container */}
       <div
         ref={containerRef}
-        className={`flex-1 flex flex-col lg:flex-row overflow-hidden relative border border-slate-800 rounded-2xl bg-slate-950 shadow-2xl ${
+        className={`flex-1 flex flex-col lg:flex-row overflow-hidden relative border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-950 shadow-xl ${
           isFullscreen ? 'h-full' : ''
         }`}
       >
@@ -233,43 +233,43 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
         {!isFullscreen && (
           <div
             style={{ width: `${leftWidthPercent}%` }}
-            className="hidden lg:flex flex-col bg-slate-900/60 p-5 overflow-y-auto shrink-0 border-r border-slate-800/80 space-y-5"
+            className="hidden lg:flex flex-col bg-slate-50/60 dark:bg-slate-900/60 p-5 overflow-y-auto shrink-0 border-r border-slate-200 dark:border-slate-800/80 space-y-5"
           >
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                 Problem Description
               </h2>
-              <div className="prose prose-invert prose-sm text-slate-200 leading-relaxed whitespace-pre-wrap font-sans text-xs">
+              <div className="prose prose-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap font-sans text-xs">
                 {problem.description}
               </div>
             </div>
 
-            <div className="border-t border-slate-800/80 pt-4 space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="border-t border-slate-200 dark:border-slate-800/80 pt-4 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Public Sample Test Cases
               </h3>
               {problem.testCases?.map((tc, idx) => (
                 <div
                   key={tc.id}
-                  className="bg-slate-950 border border-slate-800/80 rounded-xl p-3 font-mono text-xs space-y-1.5 shadow-inner"
+                  className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 rounded-xl p-3 font-mono text-xs space-y-1.5 shadow-xs"
                 >
-                  <span className="text-[10px] font-bold text-sky-400 block uppercase">
+                  <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 block uppercase">
                     Sample #{idx + 1}
                   </span>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">INPUT</span>
-                    <pre className="text-slate-200 whitespace-pre-wrap">{tc.input}</pre>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 block">INPUT</span>
+                    <pre className="text-slate-800 dark:text-slate-200 whitespace-pre-wrap">{tc.input}</pre>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-500 block">EXPECTED OUTPUT</span>
-                    <pre className="text-emerald-400 whitespace-pre-wrap">{tc.expectedOutput}</pre>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 block">EXPECTED OUTPUT</span>
+                    <pre className="text-emerald-600 dark:text-emerald-400 whitespace-pre-wrap">{tc.expectedOutput}</pre>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-auto bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="mt-auto bg-slate-100 dark:bg-slate-950/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2 shadow-xs">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Hidden test cases are evaluated during final automated grading.</span>
             </div>
           </div>
@@ -279,17 +279,17 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
         {!isFullscreen && (
           <div
             onMouseDown={startHorizontalDrag}
-            className="hidden lg:flex w-2 bg-slate-900 hover:bg-sky-500/50 cursor-col-resize items-center justify-center transition group border-x border-slate-800 shrink-0"
+            className="hidden lg:flex w-2 bg-slate-100 dark:bg-slate-900 hover:bg-sky-500/50 cursor-col-resize items-center justify-center transition group border-x border-slate-200 dark:border-slate-800 shrink-0"
             title="Drag to resize Problem vs Editor workspace"
           >
-            <GripVertical className="w-3 h-3 text-slate-600 group-hover:text-sky-300" />
+            <GripVertical className="w-3 h-3 text-slate-400 dark:text-slate-600 group-hover:text-sky-600 dark:group-hover:text-sky-300" />
           </div>
         )}
 
         {/* Right Column: Code Editor & Output Panel */}
         <div
           ref={rightColumnRef}
-          className="flex-1 flex flex-col overflow-hidden bg-slate-950 relative"
+          className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-slate-950 relative"
         >
           {/* Code Editor Area */}
           <div className="flex-1 min-h-[220px] overflow-hidden relative">
@@ -305,10 +305,10 @@ export const ResizableWorkspace: React.FC<ResizableWorkspaceProps> = ({
           {/* Draggable Vertical Handle */}
           <div
             onMouseDown={startVerticalDrag}
-            className="h-2 bg-slate-900 hover:bg-sky-500/50 cursor-row-resize flex items-center justify-center transition group border-y border-slate-800 shrink-0"
+            className="h-2 bg-slate-100 dark:bg-slate-900 hover:bg-sky-500/50 cursor-row-resize flex items-center justify-center transition group border-y border-slate-200 dark:border-slate-800 shrink-0"
             title="Drag to resize Code Editor vs Output panel"
           >
-            <GripHorizontal className="w-3 h-3 text-slate-600 group-hover:text-sky-300" />
+            <GripHorizontal className="w-3 h-3 text-slate-400 dark:text-slate-600 group-hover:text-sky-600 dark:group-hover:text-sky-300" />
           </div>
 
           {/* Output Panel Area */}
