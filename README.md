@@ -39,7 +39,7 @@ Access the deployed application and production services:
 
 | Service | Endpoint URL | Status |
 | :--- | :--- | :--- |
-| **🚀 Live Frontend** | [https://ai-code-grading-portal.vercel.app](https://ai-code-grading-portal-frontend.vercel.app) | ![Vercel](https://img.shields.io/badge/Vercel-Online-success?style=flat-square&logo=vercel) |
+| **🚀 Live Frontend** | [https://ai-code-grading-portal.vercel.app](https://ai-code-grading-portal.vercel.app) | ![Vercel](https://img.shields.io/badge/Vercel-Online-success?style=flat-square&logo=vercel) |
 | **⚙️ Backend Service** | [https://ai-code-grading-portal-backend.onrender.com](https://ai-code-grading-portal-backend.onrender.com) | ![Render](https://img.shields.io/badge/Render-Online-success?style=flat-square&logo=render) |
 | **🏥 Backend Health Check** | [https://ai-code-grading-portal-backend.onrender.com/api/health](https://ai-code-grading-portal-backend.onrender.com/api/health) | ![API Health](https://img.shields.io/badge/API-200_OK-brightgreen?style=flat-square) |
 | **📂 GitHub Repository** | [https://github.com/gagandeepsingh76/ai-code-grading-portal](https://github.com/gagandeepsingh76/ai-code-grading-portal) | ![GitHub](https://img.shields.io/badge/Repo-Public-blue?style=flat-square&logo=github) |
