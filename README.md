@@ -39,10 +39,12 @@ Access the deployed application and production services:
 
 | Service | Endpoint URL | Status |
 | :--- | :--- | :--- |
-| **🚀 Live Frontend** | [https://ai-code-grading-portal.vercel.app](https://ai-code-grading-portal.vercel.app) | ![Vercel](https://img.shields.io/badge/Vercel-Online-success?style=flat-square&logo=vercel) |
-| **⚙️ Backend Service** | [https://ai-code-grading-portal-backend.onrender.com](https://ai-code-grading-portal-backend.onrender.com) | ![Render](https://img.shields.io/badge/Render-Online-success?style=flat-square&logo=render) |
-| **🏥 Backend Health Check** | [https://ai-code-grading-portal-backend.onrender.com/api/health](https://ai-code-grading-portal-backend.onrender.com/api/health) | ![API Health](https://img.shields.io/badge/API-200_OK-brightgreen?style=flat-square) |
-| **📂 GitHub Repository** | [https://github.com/gagandeepsingh76/ai-code-grading-portal](https://github.com/gagandeepsingh76/ai-code-grading-portal) | ![GitHub](https://img.shields.io/badge/Repo-Public-blue?style=flat-square&logo=github) |
+| **🚀 Live Frontend** | https://ai-code-grading-portal.vercel.app | ![Vercel](https://img.shields.io/badge/Vercel-Deployed-success?style=flat-square&logo=vercel) |
+| **⚙️ Backend Service** | https://ai-code-grading-portal-backend.onrender.com | ![Render](https://img.shields.io/badge/Render-Deployed-success?style=flat-square&logo=render) |
+| **🏥 Backend Health Check** | https://ai-code-grading-portal-backend.onrender.com/api/health | ![API Health](https://img.shields.io/badge/API-Health-brightgreen?style=flat-square) |
+| **📂 GitHub Repository** | https://github.com/gagandeepsingh76/ai-code-grading-portal | ![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?style=flat-square&logo=github) |
+
+> **Note:** The Render backend may take a few seconds to wake up after inactivity because it uses a free-tier deployment.
 
 > [!NOTE]
 > *Cold-Start Notice*: The backend service is hosted on Render's free tier. If inactive, initial startup may take ~30 seconds. A built-in banner on the frontend automatically manages cold-start wait times.
