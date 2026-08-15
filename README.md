@@ -40,8 +40,8 @@ Access the deployed application and production services:
 | Service | Endpoint URL | Status |
 | :--- | :--- | :--- |
 | **🚀 Live Frontend** | https://ai-code-grading-portal.vercel.app | ![Vercel](https://img.shields.io/badge/Vercel-Deployed-success?style=flat-square&logo=vercel) |
-| **⚙️ Backend Service** | https://ai-code-grading-portal-backend.onrender.com | ![Render](https://img.shields.io/badge/Render-Deployed-success?style=flat-square&logo=render) |
-| **🏥 Backend Health Check** | https://ai-code-grading-portal-backend.onrender.com/api/health | ![API Health](https://ai-code-grading-portal.onrender.com/api/health) |
+| **⚙️ Backend Service** | https://ai-code-grading-portal.onrender.com | ![Render](https://img.shields.io/badge/Render-Deployed-success?style=flat-square&logo=render) |
+| **🏥 Backend Health Check** | https://ai-code-grading-portal.onrender.com/api/health | ![API Health](https://img.shields.io/badge/API-Health-brightgreen?style=flat-square) |
 | **📂 GitHub Repository** | https://github.com/gagandeepsingh76/ai-code-grading-portal | ![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?style=flat-square&logo=github) |
 
 > **Note:** The Render backend may take a few seconds to wake up after inactivity because it uses a free-tier deployment.
