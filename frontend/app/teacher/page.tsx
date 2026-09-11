@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../services/api';
 import { TeacherReviewItem, User } from '../../types';
-import { ShieldCheck, CheckCircle2, XCircle, Edit3, AlertTriangle, Sparkles, UserCheck, HelpCircle, Cpu, Eye, Clock } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, XCircle, Edit3, AlertTriangle, Sparkles, UserCheck, HelpCircle, Cpu, Eye, Clock, Loader2 } from 'lucide-react';
 
 export default function TeacherDashboardPage() {
   const router = useRouter();
@@ -49,14 +49,16 @@ export default function TeacherDashboardPage() {
   };
 
   const handleSaveEdit = async () => {
-    if (!selectedReview) return;
+    if (!selectedReview || actionLoading) return;
     setActionLoading(true);
     setMsg(null);
 
     try {
       const res = await api.editDraft(selectedReview.id, editedContent);
       setMsg({ type: 'success', text: 'Draft updated successfully in PENDING queue. State set to UNDER_REVIEW.' });
-      setSelectedReview({ ...selectedReview, editedContent: res.draft.editedContent });
+      const updatedItem = { ...selectedReview, editedContent: res.draft.editedContent };
+      setSelectedReview(updatedItem);
+      setReviews((prev) => prev.map((r) => (r.id === selectedReview.id ? updatedItem : r)));
     } catch (err: any) {
       setMsg({ type: 'error', text: err.message || 'Failed to edit draft' });
     } finally {
@@ -65,8 +67,7 @@ export default function TeacherDashboardPage() {
   };
 
   const handleApprove = async () => {
-    if (!selectedReview) return;
-    if (!confirm('Approve and publish this answer to the public doubt board for students?')) return;
+    if (!selectedReview || actionLoading) return;
 
     setActionLoading(true);
     setMsg(null);
@@ -91,8 +92,7 @@ export default function TeacherDashboardPage() {
   };
 
   const handleReject = async () => {
-    if (!selectedReview) return;
-    if (!confirm('Reject this AI draft answer?')) return;
+    if (!selectedReview || actionLoading) return;
 
     setActionLoading(true);
     setMsg(null);
@@ -239,9 +239,10 @@ export default function TeacherDashboardPage() {
                   <button
                     onClick={handleSaveEdit}
                     disabled={actionLoading}
-                    className="text-xs text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-semibold"
+                    className="text-xs text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1 font-semibold disabled:opacity-50"
                   >
-                    <Edit3 className="w-3.5 h-3.5" /> Save Edits
+                    {actionLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Edit3 className="w-3.5 h-3.5" />}
+                    <span>{actionLoading ? 'Saving...' : 'Save Edits'}</span>
                   </button>
                 </div>
 
@@ -250,7 +251,7 @@ export default function TeacherDashboardPage() {
                   onChange={(e) => setEditedContent(e.target.value)}
                   rows={8}
                   disabled={actionLoading}
-                  className="w-full p-4 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 leading-relaxed"
+                  className="w-full p-4 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500 leading-relaxed disabled:opacity-60"
                 />
               </div>
 
@@ -261,8 +262,8 @@ export default function TeacherDashboardPage() {
                   disabled={actionLoading}
                   className="flex items-center space-x-1.5 px-4 py-2.5 bg-rose-100 dark:bg-rose-950 hover:bg-rose-200 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-500/40 font-bold rounded-xl text-xs transition disabled:opacity-50"
                 >
-                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                  <span>Reject Draft</span>
+                  {actionLoading ? <Loader2 className="w-4 h-4 animate-spin text-rose-600 dark:text-rose-400" /> : <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
+                  <span>{actionLoading ? 'Rejecting...' : 'Reject Draft'}</span>
                 </button>
 
                 <button
@@ -270,8 +271,8 @@ export default function TeacherDashboardPage() {
                   disabled={actionLoading}
                   className="flex items-center space-x-1.5 px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition shadow-lg disabled:opacity-50"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Approve & Publish to Students</span>
+                  {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  <span>{actionLoading ? 'Publishing to Students...' : 'Approve & Publish to Students'}</span>
                 </button>
               </div>
             </div>

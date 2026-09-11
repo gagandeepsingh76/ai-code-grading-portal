@@ -193,6 +193,7 @@ class ApiService {
 
   public async editDraft(id: string, editedContent: string) {
     this.doubtsCache = null;
+    this.doubtsPromise = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/edit`, {
       method: 'PATCH',
       body: JSON.stringify({ editedContent }),
@@ -201,6 +202,7 @@ class ApiService {
 
   public async approveDraft(id: string, editedContent?: string) {
     this.doubtsCache = null;
+    this.doubtsPromise = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ editedContent }),
@@ -209,6 +211,7 @@ class ApiService {
 
   public async rejectDraft(id: string) {
     this.doubtsCache = null;
+    this.doubtsPromise = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/reject`, {
       method: 'POST',
       body: JSON.stringify({ editedContent: '' }),
