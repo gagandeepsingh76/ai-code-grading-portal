@@ -12,6 +12,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 class ApiService {
   private token: string | null = null;
+  private doubtsPromise: Promise<{ doubts: DoubtItem[] }> | null = null;
+  private doubtsCache: { doubts: DoubtItem[]; timestamp: number } | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -21,6 +23,8 @@ class ApiService {
 
   public setToken(token: string | null) {
     this.token = token;
+    this.doubtsCache = null;
+    this.doubtsPromise = null;
     if (typeof window !== 'undefined') {
       if (token) {
         localStorage.setItem('token', token);
@@ -138,14 +142,37 @@ class ApiService {
 
   // Doubts APIs
   public async createDoubt(data: { title: string; content: string; problemId?: string }) {
+    this.doubtsCache = null;
     return this.fetchApi<{ message: string; doubt: any }>('/api/doubts', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
-  public async getDoubts(): Promise<{ doubts: DoubtItem[] }> {
-    return this.fetchApi<{ doubts: DoubtItem[] }>('/api/doubts');
+  public async getDoubts(forceRefresh = false): Promise<{ doubts: DoubtItem[] }> {
+    const now = Date.now();
+    // Return cached result if fresh (< 3000ms) to coalesce simultaneous component loads
+    if (!forceRefresh && this.doubtsCache && now - this.doubtsCache.timestamp < 3000) {
+      return this.doubtsCache;
+    }
+
+    // Coalesce concurrent in-flight requests into a single network call
+    if (!forceRefresh && this.doubtsPromise) {
+      return this.doubtsPromise;
+    }
+
+    this.doubtsPromise = this.fetchApi<{ doubts: DoubtItem[] }>('/api/doubts')
+      .then((res) => {
+        this.doubtsCache = { doubts: res.doubts, timestamp: Date.now() };
+        this.doubtsPromise = null;
+        return res;
+      })
+      .catch((err) => {
+        this.doubtsPromise = null;
+        throw err;
+      });
+
+    return this.doubtsPromise;
   }
 
   public async getDoubt(id: string): Promise<{ doubt: DoubtItem }> {
@@ -153,6 +180,7 @@ class ApiService {
   }
 
   public async dismissNotification(id: string) {
+    this.doubtsCache = null;
     return this.fetchApi<{ message: string }>(`/api/doubts/${id}/dismiss-notification`, {
       method: 'PATCH',
     });
@@ -164,6 +192,7 @@ class ApiService {
   }
 
   public async editDraft(id: string, editedContent: string) {
+    this.doubtsCache = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/edit`, {
       method: 'PATCH',
       body: JSON.stringify({ editedContent }),
@@ -171,6 +200,7 @@ class ApiService {
   }
 
   public async approveDraft(id: string, editedContent?: string) {
+    this.doubtsCache = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ editedContent }),
@@ -178,8 +208,10 @@ class ApiService {
   }
 
   public async rejectDraft(id: string) {
+    this.doubtsCache = null;
     return this.fetchApi<{ message: string; draft: TeacherReviewItem }>(`/api/teacher/reviews/${id}/reject`, {
       method: 'POST',
+      body: JSON.stringify({ editedContent: '' }),
     });
   }
 }

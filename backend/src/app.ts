@@ -13,6 +13,10 @@ import teacherRoutes from './routes/teacherRoutes';
 
 const app = express();
 
+// Trust reverse proxy (1 hop for Render edge load balancer)
+// Corrects req.ip to extract true client IP from X-Forwarded-For
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(helmet());
 
