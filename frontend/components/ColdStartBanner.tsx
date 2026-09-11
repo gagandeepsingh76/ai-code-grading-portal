@@ -13,13 +13,19 @@ export const ColdStartBanner: React.FC = () => {
     const checkServer = async () => {
       try {
         const res = await api.getHealth();
-        if (res.status === 'ok') {
+        if (res.status === 'ok' && (res.database === 'connected' || res.database === 'healthy')) {
           setStatus('healthy');
           setSandboxInfo(res.sandboxProvider || 'Active');
+        } else {
+          attempts++;
+          setStatus('sleeping');
+          if (attempts < 8) {
+            setTimeout(checkServer, 3000);
+          }
         }
       } catch (err) {
         attempts++;
-        if (attempts < 5) {
+        if (attempts < 8) {
           setStatus('sleeping');
           setTimeout(checkServer, 3000);
         }

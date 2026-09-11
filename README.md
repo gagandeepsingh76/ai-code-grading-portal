@@ -542,17 +542,80 @@ Open [http://localhost:3000](http://localhost:3000) in your web browser.
 
 ---
 
-## 🚀 Deployment Architecture
+## 🚀 Deployment Architecture & Infrastructure
 
-- **Frontend Application (Vercel)**
-  - Deployed on Vercel connected to the `main` branch.
-  - Automatic SSL certificates, global edge CDN, and environment variable injection.
-- **Backend Service (Render Web Service)**
-  - Hosted on Render as a Node.js web service.
-  - Configured with auto-deploys on `main` branch and HTTP health check `/api/health`.
-- **Database (Supabase PostgreSQL)**
-  - Hosted on Supabase with connection pooling enabled.
-  - Prisma migrations applied via direct connection URL.
+### Service Topology
+- **Frontend Layer (Vercel)**:
+  - Framework: Next.js 14 (App Router)
+  - Hosted at: `https://ai-code-grading-portal.vercel.app`
+  - Consumes Backend via `NEXT_PUBLIC_API_URL`
+- **Backend Service Layer (Render Web Service)**:
+  - Framework: Express.js on Node.js 20 (TypeScript)
+  - Hosted at: `https://ai-code-grading-portal.onrender.com`
+  - Configured with HTTP health check at `/api/health`
+- **Database Layer (Supabase PostgreSQL)**:
+  - Managed PostgreSQL 15 instance with Supavisor connection pooling
+  - Schema managed via Prisma ORM (`DATABASE_URL` pooler and `DIRECT_URL` direct connection)
+
+---
+
+### Health & Readiness Model (`/api/health`)
+
+The backend exposes a deterministic health check endpoint adhering to standard cloud probe specifications:
+
+- **Healthy / Ready** (`HTTP 200`):
+  ```json
+  {
+    "status": "ok",
+    "timestamp": "2026-09-11T07:15:00.000Z",
+    "environment": "production",
+    "database": "connected",
+    "sandboxProvider": "RemotePistonSandboxProvider",
+    "aiProvider": "gemini"
+  }
+  ```
+- **Degraded / Unavailable** (`HTTP 503`):
+  ```json
+  {
+    "status": "degraded",
+    "timestamp": "2026-09-11T07:15:00.000Z",
+    "environment": "production",
+    "database": "unavailable",
+    "sandboxProvider": "RemotePistonSandboxProvider",
+    "aiProvider": "gemini"
+  }
+  ```
+> **Security Guarantee**: Raw PostgreSQL driver errors, internal tenant IDs, credentials, and connection strings are strictly kept within server-side logs and are **never** leaked in health check or API error responses.
+
+---
+
+### Database Provisioning & Seed Workflow
+
+1. Configure connection strings in backend environment (`DATABASE_URL` and `DIRECT_URL`).
+2. Generate Prisma client:
+   ```bash
+   npx prisma generate
+   ```
+3. Push schema to PostgreSQL database:
+   ```bash
+   npx prisma db push
+   ```
+4. Seed demo users, coding challenges, and initial doubts:
+   ```bash
+   npm run seed
+   ```
+
+---
+
+### Troubleshooting Infrastructure Issues
+
+#### Supabase `FATAL: (ENOTFOUND) tenant/user postgres.<ref> not found`
+- **Cause**: Supabase Free Tier projects are automatically paused after 7 days of query inactivity. When paused, the compute instance and direct DNS (`db.<ref>.supabase.co`) are suspended, and the Supavisor connection pooler deregisters the tenant identifier.
+- **Resolution**:
+  1. Open [Supabase Dashboard](https://supabase.com/dashboard) and locate the project.
+  2. Click **Restore project** / **Resume** to reactivate the database compute.
+  3. Allow 2–3 minutes for DNS propagation and pooler registration.
+  4. If the project was deleted or replaced, copy the new connection pooling URI from **Project Settings > Database** and update `DATABASE_URL` and `DIRECT_URL` in the hosting environment (e.g., Render Environment Variables), then trigger a manual redeploy.
 
 ---
 

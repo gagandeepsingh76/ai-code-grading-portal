@@ -7,17 +7,21 @@ const router = Router();
 
 // GET /api/health
 router.get('/', async (_req, res) => {
-  let dbStatus = 'healthy';
+  let dbStatus: 'connected' | 'unavailable' = 'connected';
   try {
     await prisma.$queryRaw`SELECT 1`;
   } catch (err: any) {
-    dbStatus = `unhealthy: ${err.message}`;
+    // Log technical detail server-side only; never expose credentials or raw error
+    console.error('[Health Check DB Error]:', err?.message || err);
+    dbStatus = 'unavailable';
   }
 
+  const isHealthy = dbStatus === 'connected';
+  const statusCode = isHealthy ? 200 : 503;
   const sandboxProvider = SandboxFactory.getProvider().constructor.name;
 
-  return res.json({
-    status: 'ok',
+  return res.status(statusCode).json({
+    status: isHealthy ? 'ok' : 'degraded',
     timestamp: new Date().toISOString(),
     environment: env.NODE_ENV,
     database: dbStatus,

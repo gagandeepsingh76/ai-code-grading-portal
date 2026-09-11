@@ -16,6 +16,7 @@ import {
   Award,
   Sparkles,
   CheckCircle2,
+  AlertCircle,
   Target,
 } from 'lucide-react';
 
@@ -170,9 +171,13 @@ export default function DashboardPage() {
       {health && (
         <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-600 dark:text-slate-400 font-sans shadow-xs">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            {health.database === 'connected' || health.database === 'healthy' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            )}
             <span>
-              Supabase PostgreSQL Database: <strong className="text-slate-900 dark:text-white">{health.database}</strong>
+              Supabase PostgreSQL Database: <strong className={health.database === 'connected' || health.database === 'healthy' ? 'text-slate-900 dark:text-white' : 'text-amber-600 dark:text-amber-400'}>{health.database}</strong>
             </span>
           </div>
           <div className="flex items-center space-x-4 font-mono text-[11px]">
